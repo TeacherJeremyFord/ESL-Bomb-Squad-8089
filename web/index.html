@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="en">
+<html translate="no" class="notranslate" lang="en">
 <head>
+<meta name="google" content="notranslate">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ESL Bomb Squad</title>
@@ -8,6 +9,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
 <script src="manual-kit.js"></script>
+<script src="vocab-260.js"></script>
+<script src="appendix.js"></script>
 <script src="pixel.js"></script>
 <script src="sprites/monster.js"></script>
 <script src="sprites/people.js"></script>
@@ -47,6 +50,7 @@
 <script type="text/babel" src="modules/m19-meet-up.jsx"></script>
 <script type="text/babel" src="modules/m20-meeting-time.jsx"></script>
 <script type="text/babel" src="modules/m21-lineup.jsx"></script>
+<script type="text/babel" src="modules/m22-week-order.jsx"></script>
 </head>
 <body>
 <div id="root"></div>
@@ -114,24 +118,123 @@ const PUZZLE_LEVEL = {
   moodPlugs:2, giftShop:3, giftShopList:4, monsterClinic:3, animalRace:3, teenCode:1, teenCodeTwins:1,
 };
 const puzzleTag = (n) => "🧩"+n;
+/* SOLO PUZZLE (module sets `solo: true`): the Defuser can do it alone; the Expert can help but the manual has no answer. */
 const MODULES_LIST = [
-  { id:"colorWires", name:"🔌 Color Wires", type:"colorWires", difficulty:"A1" },
-  { id:"userName", name:"👤 User Name", type:"userName", difficulty:"A1" },
-  { id:"monsterLab", name:"👾 Monster Lab", type:"monsterLab", difficulty:"A1" },
-  { id:"guessWho", name:"🕵️ Guess Who", type:"guessWho", difficulty:"A1" },
-  { id:"vendingMachine", name:"🏭 Vending Machine", type:"vendingMachine", difficulty:"A1" },
-  { id:"symbolKeypad", name:"🔣 Symbol Keypad", type:"symbolKeypad", difficulty:"A1" },
-  { id:"numberKeypad", name:"🔢 Number Keypad", type:"numberKeypad", difficulty:"A2" },
-  { id:"bigButton", name:"🔴 Big Button", type:"bigButton", difficulty:"A2" },
-  { id:"sliders", name:"🎚️ Sliders", type:"sliders", difficulty:"A2" },
-  { id:"crackTheCode", name:"🔐 Crack the Code", type:"crackTheCode", difficulty:"A2" },
-  { id:"wordButtons", name:"📝 Word Buttons", type:"wordButtons", difficulty:"A2" },
-  { id:"memory", name:"🧠 Memory", type:"memory", difficulty:"A2" },
-  { id:"symbolPanel", name:"🎨 Symbol Panel", type:"symbolPanel", difficulty:"B1" },
-  { id:"colorSwitchboard", name:"🎛️ Switchboard", type:"colorSwitchboard", difficulty:"B1" },
-  { id:"worldClock", name:"🌍 World Clock", type:"worldClock", difficulty:"B1" },
-  { id:"combinationLock", name:"🔒 Combo Lock", type:"combinationLock", difficulty:"B1" },
-].concat((window.EXTRA_MODULES||[]).map(({id,name,type,difficulty,puzzle})=>({id,name,type,difficulty,puzzle})))
+  { id:"colorWires", name:"🔌 Color Wires", type:"colorWires", difficulty:"A1", vocab:["red", "blue", "yellow", "green", "white", "black", "color", "how many", ["wire", "電線"], ["cut", "剪斷"], ["first", "第一"], ["last", "最後"], ["top", "上面"], ["bottom", "下面"], ["odd", "奇數"]], uses:["serial"],
+    intro:{
+      see: ["<b>3, 4 or 5 colored wires</b>.", "<b>3、4 或 5 條</b>有顏色的<b>電線</b>。"],
+      play: ["The Defuser says how many wires and their colors, from top to bottom. You find the rule. The Defuser cuts one wire (tap it).",
+        "拆彈員說出有幾條線，還有從上到下的顏色。你找出規則。拆彈員剪斷一條線（點它）。"],
+      find: [MANUAL.intro.serial("the last number (only with 4 or 5 wires)", "最後一個數字（只有 4 或 5 條線時）")],
+    } },
+  { id:"userName", name:"👤 User Name", type:"userName", difficulty:"A1", vocab:["name", ["letter", "英文字母"], ["last", "最後"], ["serial number", "序號"], ["spell", "拼（字）"]], uses:["serial"],
+    intro:{
+      see: ["A box to <b>type a name</b>, and a SUBMIT button.", "一個<b>輸入名字</b>的框框，還有 SUBMIT 按鈕。"],
+      play: ["You find a name and spell it, letter by letter. The Defuser types it and presses SUBMIT.",
+        "你找出一個名字，一個字母一個字母拼給拆彈員聽。拆彈員打字，然後按 SUBMIT。"],
+      find: [MANUAL.intro.serial("the last letter", "最後一個英文字母")],
+    } },
+  { id:"monsterLab", name:"👾 Monster Lab", type:"monsterLab", difficulty:"A1", vocab:[["monster", "怪獸"], "eye", ["arms", "手臂"], ["skin", "皮膚"], "purple", "green", ["orange", "橘色"], "how many", "have/has", ["tentacles", "觸手"], ["robot", "機器人"], ["furry", "毛茸茸的"]], uses:["serial"],
+    intro:{
+      see: ["A <b>monster</b> and four name buttons: ZORG, BLIP, FLOP, MEEP.", "一隻<b>怪獸</b>和四個名字按鈕：ZORG、BLIP、FLOP、MEEP。"],
+      play: ["The Defuser tells you about the monster: the eyes, the arms and the skin color. You find its name. The Defuser presses it.",
+        "拆彈員告訴你怪獸的樣子：眼睛、手臂和皮膚顏色。你找出牠的名字。拆彈員按下去。"],
+      find: [MANUAL.intro.serial("the last number", "最後一個數字")],
+    } },
+  { id:"guessWho", name:"🕵️ Guess Who", type:"guessWho", difficulty:"A1", vocab:["boy", "girl", "eye", "hair", "brown", "blue", "green", "black", "red", "gray", ["blonde", "金色的（頭髮）"], "name"], uses:[],
+    intro:{
+      see: ["A <b>picture of a person</b> and name buttons.", "一張<b>人物的圖</b>和幾個名字按鈕。"],
+      play: ["The Defuser says boy or girl, the eye color and the hair color. You find the name in the table. The Defuser presses it.",
+        "拆彈員說出是男生還是女生、眼睛顏色和頭髮顏色。你在表格裡找出名字。拆彈員按下去。"],
+      find: [MANUAL.intro.onModule],
+    } },
+  { id:"vendingMachine", name:"🏭 Vending Machine", type:"vendingMachine", difficulty:"A1", vocab:["apple", "banana", "water", ["cookie", "餅乾"], ["chips", "洋芋片"], ["soda", "汽水"], ["carrot", "紅蘿蔔"], ["candy", "糖果"], ["cheapest", "最便宜的"], ["most expensive", "最貴的"], ["drink", "飲料"], ["buy", "買"], ["item", "東西；品項"]], uses:["color"],
+    intro:{
+      see: ["A <b>vending machine</b>: food and drinks, each with a price.", "一台<b>販賣機</b>：有食物和飲料，每一樣都有價錢。"],
+      play: ["The Defuser reads the things and the prices. The bomb's color tells you what to buy. The Defuser presses it.",
+        "拆彈員唸出東西和價錢。炸彈的顏色告訴你要買哪一個。拆彈員按下去。"],
+      find: [MANUAL.intro.color],
+    } },
+  { id:"symbolKeypad", name:"🔣 Symbol Keypad", type:"symbolKeypad", difficulty:"A1", vocab:["star", "moon", "sun", "flower", "red", "blue", "yellow", "green", ["picture", "圖片"], ["list", "清單"]], uses:[],
+    intro:{
+      see: ["<b>Four picture buttons</b>, like a red star or a yellow sun.", "<b>四個圖案按鈕</b>，像是紅色星星或黃色太陽。"],
+      play: ["The Defuser says the four pictures. You find the list that has all four. The Defuser presses them in that list's order.",
+        "拆彈員說出四個圖案。你找出四個都有的那一列。拆彈員照那一列的順序按。"],
+      find: [MANUAL.intro.onModule],
+    } },
+  { id:"numberKeypad", name:"🔢 Number Keypad", type:"numberKeypad", difficulty:"A2", vocab:["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", ["press", "按"]], uses:[],
+    intro:{
+      see: ["<b>Three numbers</b> on a screen, and number buttons from 1 to 12.", "螢幕上有<b>三個數字</b>，還有 1 到 12 的數字按鈕。"],
+      play: ["The Defuser reads the three numbers. You work out two numbers. The Defuser presses them. After a mistake there are new numbers.",
+        "拆彈員唸出三個數字。你算出兩個數字。拆彈員按下去。失誤之後會換新的數字。"],
+      find: [MANUAL.intro.onModule, MANUAL.intro.paper],
+    } },
+  { id:"bigButton", name:"🔴 Big Button", type:"bigButton", difficulty:"A2", vocab:["red", "blue", "yellow", "white", ["button", "按鈕"], ["press", "按"], ["hold", "按住"], ["push", "推"], ["click", "點擊"], ["batteries", "電池"], ["seconds", "秒"]], uses:["batteries"],
+    intro:{
+      see: ["<b>One big colored button</b> with a word on it.", "<b>一個大的彩色按鈕</b>，上面有一個字。"],
+      play: ["The Defuser says the color and the word. You say: a quick press, or hold it for 2 seconds.",
+        "拆彈員說出顏色和字。你告訴他：快速按一下，還是按住 2 秒。"],
+      find: [MANUAL.intro.batteries("", "")],
+    } },
+  { id:"sliders", name:"🎚️ Sliders", type:"sliders", difficulty:"A2", vocab:["red", "blue", "yellow", "green", ["light", "燈"], ["slider", "滑桿"], ["more", "多"], ["less", "少"], ["start", "開始"]], uses:[],
+    intro:{
+      see: ["A <b>colored light</b> and <b>three sliders</b> (red, blue, yellow). Each slider shows a number.",
+        "一個<b>彩色的燈</b>和<b>三個滑桿</b>（紅、藍、黃）。每個滑桿上有一個數字。"],
+      play: ["The Defuser says the light's color and the three numbers. You work out three new numbers. The Defuser moves the sliders and presses SUBMIT.",
+        "拆彈員說出燈的顏色和三個數字。你算出三個新數字。拆彈員移動滑桿，然後按 SUBMIT。"],
+      find: [MANUAL.intro.onModule, MANUAL.intro.paper],
+    } },
+  { id:"crackTheCode", name:"🔐 Crack the Code", type:"crackTheCode", difficulty:"A2", vocab:["red", "green", "yellow", "blue", "white", ["guess", "猜"], ["code", "密碼"], ["clue", "線索"], ["right", "對的"], ["wrong", "錯的"], ["place", "位置"]], uses:["number"],
+    intro:{
+      see: ["<b>Three color buttons</b> (tap to change the color) and a guess button. After each guess the bomb shows a 4-digit <b>CLUE</b> number.",
+        "<b>三個顏色按鈕</b>（點一下換顏色）和猜測按鈕。每猜一次，炸彈會出現一個四位數的<b>線索</b>（CLUE）號碼。"],
+      play: ["The Defuser guesses a 3-color code. You read the clue: how many colors are right. Guess again until the code is right. The first 5 guesses are free; after that, a wrong guess is a strike.",
+        "拆彈員猜一組三個顏色的密碼。你讀線索：有幾個顏色對了。一直猜到密碼正確。前 5 次猜測不算失誤，之後猜錯就算失誤。"],
+      find: [["The <b>CLUE</b> number is on the module, next to each guess. Type it in this section.", "<b>CLUE</b> 號碼在模組上，每次猜測的旁邊。把它輸入到這個段落。"], MANUAL.intro.paper],
+    } },
+  { id:"wordButtons", name:"📝 Word Buttons", type:"wordButtons", difficulty:"A2", vocab:["hot", "cold", "big", "happy", "sad", "angry", "tall", "short", "cat", "dog", "bird", "rabbit", "monkey", "tiger", "apple", "banana", "cake", "egg", "pizza", "bread", ["sticker", "貼紙"], ["animal", "動物"], ["food", "食物"], ["word", "字"], ["letters", "英文字母"], ["most", "最多"], ["fewest", "最少"], ["fast", "快的"], ["calm", "冷靜的"], ["light", "輕的"], ["heavy", "重的"], ["soft", "軟的"], ["hard", "硬的"], ["beautiful", "美麗的"], ["ugly", "醜的"]], uses:["sticker"],
+    intro:{
+      see: ["<b>Buttons with words</b> on them.", "上面有<b>英文字的按鈕</b>。"],
+      play: ["The Defuser reads the words. The sticker tells you to press the longest word or the shortest word.",
+        "拆彈員唸出那些字。貼紙會告訴你要按最長的字還是最短的字。"],
+      find: [MANUAL.intro.sticker],
+    } },
+  { id:"memory", name:"🧠 Memory", type:"memory", difficulty:"A2", vocab:["one", "two", "three", "four", ["stage", "關卡"], ["place", "位置"], ["same", "相同的"], ["left", "左邊"], ["right", "右邊"], ["number", "數字"], ["word", "字"]], uses:[],
+    intro:{
+      see: ["A <b>number</b> on a screen and <b>four word buttons</b>. There are several stages.", "螢幕上有一個<b>數字</b>，還有<b>四個英文字按鈕</b>。一共有好幾關。"],
+      play: ["Every stage, the Defuser reads the number and the four words. You say which button to press. Some rules need earlier stages, so write every press down!",
+        "每一關，拆彈員唸出數字和四個字。你告訴他按哪一個。有些規則要用到前面的關卡，所以每次按的都要寫下來！"],
+      find: [MANUAL.intro.onModule, MANUAL.intro.paper],
+    } },
+  { id:"symbolPanel", name:"🎨 Symbol Panel", type:"symbolPanel", difficulty:"B1", vocab:["flower", "cat", "dog", "bird", "rabbit", "monkey", "tiger", "frog", "pizza", "hamburger", "cake", "bread", "sandwich", "rice", "star", ["plant", "植物"], ["animal", "動物"], ["food", "食物"], ["tree", "樹"], ["cactus", "仙人掌"], ["fox", "狐狸"], ["fire", "火"], ["gem", "寶石"], ["first", "第一個"]], uses:["serial"],
+    intro:{
+      see: ["<b>Four picture buttons</b>: a plant, an animal, a food and one other thing.", "<b>四個圖案按鈕</b>：一個植物、一個動物、一個食物和一個別的東西。"],
+      play: ["The Serial Number tells you what to press: the plant, the animal or the food. The Defuser presses it.",
+        "序號告訴你要按哪一個：植物、動物還是食物。拆彈員按下去。"],
+      find: [MANUAL.intro.serial("the first number", "第一個數字")],
+    } },
+  { id:"colorSwitchboard", name:"🎛️ Switchboard", type:"colorSwitchboard", difficulty:"B1", vocab:["red", "blue", "yellow", "green", ["switch", "開關"], ["up", "上"], ["down", "下"], ["left", "左"], ["right", "右"], ["direction", "方向"]], uses:[],
+    intro:{
+      see: ["<b>Four colored switches</b>. Each one points up, down, left or right.", "<b>四個彩色開關</b>。每一個指向上、下、左或右。"],
+      play: ["The Defuser says each switch's color and direction. You give the new direction. The Defuser taps each switch to turn it, then presses SUBMIT.",
+        "拆彈員說出每個開關的顏色和方向。你說出新的方向。拆彈員點開關讓它轉，然後按 SUBMIT。"],
+      find: [MANUAL.intro.onModule],
+    } },
+  { id:"worldClock", name:"🌍 World Clock", type:"worldClock", difficulty:"B1", vocab:["time", ["clock", "時鐘"], ["city", "城市"], ["hours", "小時"], ["Taipei", "台北"], ["London", "倫敦"], ["Paris", "巴黎"], ["New York", "紐約"], ["Tokyo", "東京"], ["Sydney", "雪梨"], ["Dubai", "杜拜"], ["Los Angeles", "洛杉磯"]], uses:[],
+    intro:{
+      see: ["A <b>Taipei clock</b> and <b>three clocks</b> for other cities.", "一個<b>台北的時鐘</b>和其他城市的<b>三個時鐘</b>。"],
+      play: ["The Defuser reads the Taipei time and the three cities. You work out the time in each city. The Defuser sets the clocks and presses SUBMIT.",
+        "拆彈員唸出台北的時間和三個城市。你算出每個城市的時間。拆彈員調好時鐘，然後按 SUBMIT。"],
+      find: [MANUAL.intro.onModule],
+    } },
+  { id:"combinationLock", name:"🔒 Combo Lock", type:"combinationLock", difficulty:"B1", vocab:[["turn", "轉"], ["right", "右"], ["left", "左"], ["letter", "英文字母"], ["digit", "數字"], ["unlock", "開鎖"], ["serial number", "序號"]], uses:["serial"],
+    intro:{
+      see: ["A <b>lock with a dial</b> and a TRY UNLOCK button.", "一個<b>有轉盤的鎖</b>，還有 TRY UNLOCK 按鈕。"],
+      play: ["You work out three numbers. The Defuser turns the dial RIGHT, then LEFT, then RIGHT, and presses TRY UNLOCK after each turn.",
+        "你算出三個數字。拆彈員把轉盤往右、往左、再往右轉，每轉一次就按 TRY UNLOCK。"],
+      find: [MANUAL.intro.serial("the first letter and the first three numbers", "第一個英文字母和前三個數字"), MANUAL.intro.paper],
+    } },
+].concat((window.EXTRA_MODULES||[]).map(({id,name,type,difficulty,puzzle,solo,wide,vocab,uses,intro})=>({id,name,type,difficulty,puzzle,solo,wide,vocab,uses,intro})))
  .map(m=>({...m,puzzle:m.puzzle||PUZZLE_LEVEL[m.id]||2}));
 
 /* ===================== MODULES ===================== */
@@ -302,7 +405,7 @@ const keypadFromPoints=(nums,k)=>{let s=KEYPAD_POINTS[k].reduce((t,f,i)=>t+f(num
 const NumberKeypadPrint = () => {
   const ex=[4,9,2], ans=keypadAnswer(ex);
   return (<div>
-    <p><strong>Ask:</strong> "What are the three numbers?" Write them down in order.</p>
+    <p><strong>Ask:</strong> "What are the three numbers?" Write them down in order.</p><MANUAL.Ask>「三個數字是什麼？」</MANUAL.Ask>
     <p><strong>Step 1:</strong> In Table A, find the 1st number in the "1st" column, the 2nd number in the "2nd" column and the 3rd number in the "3rd" column. Add the three points.</p>
     <p><strong>Step 2:</strong> If the total is more than 12, take away 12. Still more than 12? Take away 12 again. This is the <strong>first</strong> number to press.</p>
     <p><strong>Step 3:</strong> Do the same with Table B. This is the <strong>second</strong> number to press.</p>
@@ -317,7 +420,7 @@ const NumberKeypadManual = () => {
   const [picked,setPicked] = useState([]);
   const ans = picked.length===3?keypadAnswer(picked):null;
   return (<div>
-    <p><strong>Ask:</strong> "What are the three numbers?"</p>
+    <p><strong>Ask:</strong> "What are the three numbers?"</p><MANUAL.Ask>「三個數字是什麼？」</MANUAL.Ask>
     <p><strong>Step 1:</strong> Tap the three numbers here, in the same order.</p>
     <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:"0.3rem",margin:"0.5rem 0"}}>{KEYPAD_WORDS.slice(1).map((w,i)=>(<button key={w} className="manual-key" disabled={picked.length>=3} onClick={()=>setPicked([...picked,i+1])}>{w}</button>))}</div>
     <p className="manual-readout">{picked.length?picked.map(n=>KEYPAD_WORDS[n]).join(", "):"—"} <button className="manual-key" style={{marginLeft:"0.5rem"}} onClick={()=>setPicked([])}>CLEAR</button></p>
@@ -443,7 +546,7 @@ const CrackTheCodePrint = () => {
   const cell=(v)=>v<=3?v:"–";
   return (<div>
     <p>The Defuser guesses a secret code of <strong>3 colors</strong>. The colors are red, green, yellow, blue and white. A color can be used more than once.</p>
-    <p><strong>After each guess, ask:</strong> "What colors did you guess?" and "What is the clue number?" Write both on paper.</p>
+    <p><strong>After each guess, ask:</strong> "What colors did you guess?" and "What is the clue number?" Write both on paper.</p><MANUAL.Ask>「你猜了哪些顏色？」和「線索號碼是多少？」</MANUAL.Ask>
     <p><strong>Read the clue number</strong> (4 digits; the last digit is not used):</p>
     <p>• <strong>Table 1:</strong> the row is the 1st digit, the column is the 2nd digit → how many colors are in the <strong>right place</strong>.</p>
     <p>• <strong>Table 2:</strong> the row is the 1st digit, the column is the 3rd digit → how many are the <strong>right color, but in the wrong place</strong>.</p>
@@ -460,7 +563,7 @@ const CrackTheCodeManual = () => {
   const read = (e) => { e.preventDefault(); const c=clueDecode(entry); if(!c){setBad(true);return;} setBad(false);setClues([...clues,{code:entry,...c}]);setEntry(""); };
   return (<div>
     <p>The Defuser guesses a secret code of <strong>3 colors</strong>. The colors are red, green, yellow, blue and white. A color can be used more than once.</p>
-    <p><strong>After each guess, ask:</strong> "What colors did you guess?" and "What is the clue number?"</p>
+    <p><strong>After each guess, ask:</strong> "What colors did you guess?" and "What is the clue number?"</p><MANUAL.Ask>「你猜了哪些顏色？」和「線索號碼是多少？」</MANUAL.Ask>
     <p><strong>Write the guess on paper.</strong> Then type the clue number here:</p>
     <form onSubmit={read} style={{display:"flex",gap:"0.4rem",margin:"0.5rem 0"}}>
       <input value={entry} onChange={e=>setEntry(e.target.value.replace(/[^0-9]/g,"").slice(0,4))} inputMode="numeric" placeholder="0000" className="manual-input"/>
@@ -678,23 +781,79 @@ const ModuleWrapper = ({ module, serialNumber, bomb, onComplete, onStrike, locke
 const SECTION_MODULE = {wires:"colorWires",user:"userName",monster:"monsterLab",guess:"guessWho",vending:"vendingMachine",symbol:"symbolKeypad",keypad:"numberKeypad",bigbtn:"bigButton",sliders:"sliders",crack:"crackTheCode",word:"wordButtons",mem:"memory",sympanel:"symbolPanel",switch:"colorSwitchboard",world:"worldClock",combo:"combinationLock"};
 /* `only` = list of module ids; when given, the manual shows just those sections */
 /* `print` = the paper version: every section open, every page/tab shown, codebooks instead of type-in boxes. */
+/* The Expert's "How to Play": each line in English, then Traditional Chinese. Keep in step with tutorial.html (the Defuser's tutorial). */
+const HOW_TO_PLAY = [
+  ["<strong>You are the Expert.</strong> The Defuser has the bomb. You have this manual. You can't see the bomb, and the Defuser can't see the manual. <strong>Talk in English!</strong>",
+   "<strong>你是專家。</strong>拆彈員有炸彈，你有這本手冊。你看不到炸彈，拆彈員也看不到手冊。<strong>請用英文溝通！</strong>"],
+  ["<strong>Check first:</strong> the MANUAL CODE on this manual must be the same as the one on the bomb. Ask the Defuser.",
+   "<strong>先確認：</strong>這本手冊的 MANUAL CODE 要和炸彈上的一樣。問拆彈員。"],
+  ["<strong>Each box on the bomb is a module.</strong> Ask: \"What is the module's name?\" Find its section here (tap the title to open it).",
+   "<strong>炸彈上每個框框是一個模組。</strong>問：「What is the module's name?」在手冊裡找到它的段落（點標題打開）。"],
+  ["<strong>Ask, listen, tell.</strong> Ask what the Defuser sees, read the rules, then tell the Defuser what to do.",
+   "<strong>問、聽、說。</strong>問拆彈員看到什麼，讀規則，再告訴拆彈員要做什麼。"],
+  ["<strong>Numbers:</strong> some modules show a number (ORDER NUMBER, SHOP NUMBER…). Ask for it and type it in that section (on paper: find it in the list).",
+   "<strong>號碼：</strong>有些模組會出現號碼（ORDER NUMBER、SHOP NUMBER…）。問拆彈員，再輸入到那個段落（紙本手冊：在清單裡找）。"],
+  ["<strong>Mistakes:</strong> a wrong move is a STRIKE ❌, and the clock gets faster. <strong>3 strikes</strong> or <strong>0:00</strong> = BOOM!",
+   "<strong>失誤：</strong>做錯一次是一個 STRIKE ❌，計時器也會變快。<strong>三次失誤</strong>或<strong>時間到 0:00</strong> = 爆炸！"],
+  ["<strong>🔒 Last module:</strong> in some missions it stays locked until the others are defused.",
+   "<strong>🔒 最後一個模組：</strong>有些任務要先拆完其他模組，它才會打開。"],
+  ["<strong>🎯 SOLO PUZZLE:</strong> the Defuser can do it alone. Its section has no answer, but you can still help.",
+   "<strong>🎯 單人題：</strong>拆彈員可以自己完成，手冊裡沒有答案，但你還是可以幫忙。"],
+  ["<strong>Stars ★★★:</strong> defuse the bomb, 0 or 1 strikes, and a quarter of the time left. After the game, SWAP ROLES!",
+   "<strong>星星 ★★★：</strong>拆除炸彈、失誤 0 或 1 次、剩下至少四分之一的時間。結束後可以交換角色（SWAP ROLES）！"],
+];
+/* The bilingual box at the top of each module section: what the Defuser sees, how it is played, where to find
+   what is not on the module. Each module brings its own `intro` (see MANUAL.intro in manual-kit.js). The rules stay English. */
+const ModuleIntro = ({id}) => {
+  const it=(MODULES_LIST.find(m=>m.id===id)||{}).intro; if(!it) return null;
+  const Pair=({t})=>(<><p className="mi-en" dangerouslySetInnerHTML={{__html:t[0]}}/><p className="mi-zh" lang="zh-Hant" dangerouslySetInnerHTML={{__html:t[1]}}/></>);
+  return (<div className="mi-box">
+    <div className="mi-row"><div className="mi-head">👀 What the Defuser sees · 拆彈員看到什麼</div><Pair t={it.see}/></div>
+    <div className="mi-row"><div className="mi-head">🧩 How it works · 怎麼玩</div><Pair t={it.play}/></div>
+    <div className="mi-row"><div className="mi-head">📍 Look here too · 還要看這裡</div>{it.find.map((f,i)=><Pair key={i} t={f}/>)}</div>
+  </div>);
+};
+/* APPENDIX, built from the modules the manual shows (every module brings its own vocab and uses; see appendix.js).
+   A: the bomb parts those modules need. B: their words, English and Chinese. Never answers: solving stays English. */
+const AppendixParts = ({mods,only}) => {
+  const c={uses:new Set(mods.flatMap(m=>m.uses||[])),solo:mods.some(m=>m.solo),lock:!only||only.length>=3,all:!only};
+  return (<div>{window.APPENDIX.PARTS.filter(p=>p.when(c)).map(p=>(<div key={p.key} className="appx-part">
+    <h4>{p.icon} {p.title[0]} · <span lang="zh-Hant">{p.title[1]}</span></h4>
+    {p.lines.map(([en,zh],i)=>(<React.Fragment key={i}><p className="mi-en" dangerouslySetInnerHTML={{__html:en}}/><p className="mi-zh" lang="zh-Hant" dangerouslySetInnerHTML={{__html:zh}}/></React.Fragment>))}</div>))}</div>);
+};
+const AppendixWords = ({mods}) => {
+  const groups=[]; /* modules with the same word list share one table */
+  mods.forEach(m=>{const key=JSON.stringify(m.vocab||[]); if(!(m.vocab||[]).length)return; const g=groups.find(x=>x.key===key); if(g)g.names.push(m.name); else groups.push({key,names:[m.name],words:window.APPENDIX.words(m.vocab)});});
+  return (<div>{groups.map(g=>(<div key={g.key} className="appx-words">
+    <h4>{g.names.join(" · ")}</h4>
+    <div className="appx-grid">{g.words.map(([en,zh],i)=>(<div key={i} className="appx-w"><b>{en}</b><span lang="zh-Hant">{zh}</span></div>))}</div></div>))}</div>);
+};
 const ExpertManual = ({only,print}) => {
   const [openSection,setOpenSection] = useState(null);
   const toggle = (id) => setOpenSection(o=>o===id?null:id);
-  const S = ({id,title,children}) => only&&!only.includes(SECTION_MODULE[id]||id) ? null
-    : print ? (<div className="manual-section"><h2>{title}</h2><div>{children}</div></div>)
-    : (<div className="manual-section"><h2 onClick={()=>toggle(id)} style={{cursor:"pointer"}}>{title} {openSection===id?"▼":"▶"}</h2>{openSection===id&&<div>{children}</div>}</div>);
+  /* one section open at a time: opening the appendix closes the module, opening a module closes the appendix.
+     Bring the opened heading into view, so closing a long section above it doesn't lose the reader. */
+  useEffect(()=>{ if(print||!openSection) return; const el=document.querySelector(`[data-sec="${openSection}"]`); if(el) el.scrollIntoView({block:"start"}); },[openSection]);
+  const S = ({id,title,children,intro=true,always}) => !always&&only&&!only.includes(SECTION_MODULE[id]||id) ? null
+    : print ? (<div className="manual-section"><h2>{title}</h2><div>{intro&&<ModuleIntro id={SECTION_MODULE[id]||id}/>}{children}</div></div>)
+    : (<div className="manual-section" data-sec={id}><h2 onClick={()=>toggle(id)} style={{cursor:"pointer"}}>{title} {openSection===id?"▼":"▶"}</h2>{openSection===id&&<div>{intro&&<ModuleIntro id={SECTION_MODULE[id]||id}/>}{children}</div>}</div>);
+  const shown = MODULES_LIST.filter(m=>!only||only.includes(m.id));
   return (<MANUAL.Print.Provider value={!!print}><div className="manual-page-content">
     {!print&&<><h1 className="manual-title">📖 BOMB DEFUSAL MANUAL</h1><p className="manual-subtitle">CLASSIFIED — For Experts Only · Tap a section to expand</p></>}
+    {/* How to Play: the only bilingual part of the manual (English, then Traditional Chinese under it). The module sections stay English. */}
+    <div className="manual-section how-to-play"><h2>🎮 How to Play · 遊戲玩法</h2><div>
+      {HOW_TO_PLAY.map(([en,zh],i)=>(<div key={i} className="htp-row"><p className="htp-en" dangerouslySetInnerHTML={{__html:en}}/><p className="htp-zh" lang="zh-Hant" dangerouslySetInnerHTML={{__html:zh}}/></div>))}
+    </div></div>
     <div className="manual-section"><h2>💣 The Bomb</h2><div>
       <p>Some rules ask about the bomb. You cannot see it. Ask the Defuser:</p>
-      <p>• "What <strong>color</strong> is the bomb?" (red, blue, green, yellow or purple)</p>
-      <p>• "How many <strong>batteries</strong> are on the bomb?" (one, two, three or four)</p>
-      <p>• "What is on the <strong>sticker</strong>?" (an animal or a food)</p>
-      <p>• "What is the <strong>serial number</strong>?"</p></div></div>
+      <p className="htp-zh" lang="zh-Hant">有些規則要用到炸彈的樣子。你看不到炸彈，請用英文問拆彈員：</p>
+      <p>• "What <strong>color</strong> is the bomb?" (red, blue, green, yellow or purple)</p><MANUAL.Ask>「炸彈是什麼顏色？」（紅、藍、綠、黃或紫）</MANUAL.Ask>
+      <p>• "How many <strong>batteries</strong> are on the bomb?" (one, two, three or four)</p><MANUAL.Ask>「炸彈上有幾顆電池？」（一、二、三或四顆）</MANUAL.Ask>
+      <p>• "What is on the <strong>sticker</strong>?" (an animal or a food)</p><MANUAL.Ask>「貼紙上是什麼？」（一種動物或一種食物）</MANUAL.Ask>
+      <p>• "What is the <strong>serial number</strong>?"</p><MANUAL.Ask>「序號是什麼？」</MANUAL.Ask></div></div>
 
     <S id="wires" title="🔌 Color Wires">
-      <p><strong>Ask:</strong> "How many wires do you see?" and "What color is each wire, from top to bottom?"</p>
+      <p><strong>Ask:</strong> "How many wires do you see?" and "What color is each wire, from top to bottom?"</p><MANUAL.Ask>「你看到幾條線？」和「從上到下，每條線是什麼顏色？」</MANUAL.Ask>
       <p><strong>3 wires:</strong></p>
       <p>1. If there are no red wires → cut the <strong>2nd</strong> wire.</p>
       <p>2. If the last wire is white → cut the <strong>last</strong> wire.</p>
@@ -715,7 +874,7 @@ const ExpertManual = ({only,print}) => {
     </S>
 
     <S id="user" title="👤 User Name">
-      <p><strong>Ask:</strong> "What is the serial number?"</p>
+      <p><strong>Ask:</strong> "What is the serial number?"</p><MANUAL.Ask>「序號是什麼？」</MANUAL.Ask>
       <p><strong>Step 1:</strong> Find the <strong>last LETTER</strong> in the serial number.</p>
       <p><strong>Step 2:</strong> Look up the name that starts with that letter in the table below.</p>
       <p><strong>Step 3:</strong> Spell the name for the Defuser, one letter at a time: "K… A… T… E." The Defuser types it and presses SUBMIT.</p>
@@ -733,7 +892,7 @@ const ExpertManual = ({only,print}) => {
     </S>
 
     <S id="monster" title="👾 Monster Lab">
-      <p><strong>Ask:</strong> "How many eyes does the monster have?" "What kind of arms?" (tentacles, robot, or furry) "What color is its skin?" (purple, green, or orange)</p>
+      <p><strong>Ask:</strong> "How many eyes does the monster have?" "What kind of arms?" (tentacles, robot, or furry) "What color is its skin?" (purple, green, or orange)</p><MANUAL.Ask>「怪獸有幾隻眼睛？」「牠的手臂是哪一種？」（觸手、機器手臂或毛毛的）「牠的皮膚是什麼顏色？」（紫色、綠色或橘色）</MANUAL.Ask>
       <p><strong>Step 1:</strong> Find the <strong>last NUMBER</strong> in the serial number.</p>
       <p><strong>Step 2:</strong> Use the matching rule set below:</p>
       <table className="manual-table"><thead><tr><th>Last Digit</th><th>Use This Feature</th><th>Lookup</th></tr></thead><tbody>
@@ -746,7 +905,7 @@ const ExpertManual = ({only,print}) => {
     </S>
 
     <S id="guess" title="🕵️ Guess Who">
-      <p><strong>Ask:</strong> "Is it a boy or a girl?" "What color are the eyes?" (Brown, Blue, or Green) and "What color is the hair?" (Black, Brown, Blonde, Red, or Gray)</p>
+      <p><strong>Ask:</strong> "Is it a boy or a girl?" "What color are the eyes?" (Brown, Blue, or Green) and "What color is the hair?" (Black, Brown, Blonde, Red, or Gray)</p><MANUAL.Ask>「是男生還是女生？」「眼睛是什麼顏色？」（棕色、藍色或綠色）和「頭髮是什麼顏色？」（黑色、棕色、金色、紅色或灰色）</MANUAL.Ask>
       <p><strong>Step:</strong> Find the name in the right table and tell the Defuser to press it.</p>
       {[["boy","BOY"],["girl","GIRL"]].map(([g,label])=>(<React.Fragment key={g}><p><strong>{label}</strong></p>
       <table className="manual-table"><thead><tr><th>Eyes ↓ Hair →</th>{GUESS_HAIR.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>
@@ -755,7 +914,7 @@ const ExpertManual = ({only,print}) => {
     </S>
 
     <S id="vending" title="🏭 Vending Machine">
-      <p><strong>Ask:</strong> "What items do you see?" and "How much does each one cost?" and "What color is the bomb?"</p>
+      <p><strong>Ask:</strong> "What items do you see?" and "How much does each one cost?" and "What color is the bomb?"</p><MANUAL.Ask>「你看到哪些東西？」「每一樣多少錢？」和「炸彈是什麼顏色？」</MANUAL.Ask>
       <p><strong>Step 1:</strong> Find the bomb's color in the table:</p>
       <table className="manual-table"><thead><tr><th>The bomb is…</th><th>Buy This Item</th></tr></thead><tbody>
         <tr><td className="color-cell red">Red</td><td>The <strong>cheapest</strong> item</td></tr>
@@ -769,7 +928,7 @@ const ExpertManual = ({only,print}) => {
     </S>
 
     <S id="symbol" title="🔣 Symbol Keypad">
-      <p><strong>Ask:</strong> "What four pictures do you see?" The Defuser says the color and the thing: "a red star".</p>
+      <p><strong>Ask:</strong> "What four pictures do you see?" The Defuser says the color and the thing: "a red star".</p><MANUAL.Ask>「你看到哪四張圖？」</MANUAL.Ask>
       <p><strong>Step 1:</strong> Find the list below that has <strong>ALL four</strong> pictures.</p>
       <p><strong>Step 2:</strong> Tell the Defuser to press them in the <strong>order of that list</strong>, from top to bottom.</p>
       <table className="manual-table"><thead><tr>{SYMBOL_COLUMNS.map((_,c)=><th key={c}>List {c+1}</th>)}</tr></thead><tbody>
@@ -783,7 +942,7 @@ const ExpertManual = ({only,print}) => {
     </S>
 
     <S id="bigbtn" title="🔴 Big Button">
-      <p><strong>Ask:</strong> "What color is the button?" and "What word is on the button?" and "How many batteries are on the bomb?"</p>
+      <p><strong>Ask:</strong> "What color is the button?" and "What word is on the button?" and "How many batteries are on the bomb?"</p><MANUAL.Ask>「按鈕是什麼顏色？」「按鈕上寫什麼字？」和「炸彈上有幾顆電池？」</MANUAL.Ask>
       <p><strong>Use these rules in order (stop at the first match):</strong></p>
       <p>1. If the button is <strong>blue</strong> AND says <strong>HOLD</strong> → tell them to <strong>HOLD for 2+ seconds</strong>.</p>
       <p>2. If the button is <strong>red</strong> AND says <strong>PRESS</strong> → tell them to do a <strong>quick press</strong>.</p>
@@ -794,7 +953,7 @@ const ExpertManual = ({only,print}) => {
     </S>
 
     <S id="sliders" title="🎚️ Sliders">
-      <p><strong>Ask:</strong> "What color is the light?" and "What number does each slider start on?"</p>
+      <p><strong>Ask:</strong> "What color is the light?" and "What number does each slider start on?"</p><MANUAL.Ask>「燈是什麼顏色？」和「每個滑桿一開始在哪個數字？」</MANUAL.Ask>
       <p><strong>Step 1:</strong> Write the three start numbers on paper.</p>
       <p><strong>Step 2:</strong> Find the light's color in the table. Change each number.</p>
       <table className="manual-table"><thead><tr><th>Light</th><th>Red slider</th><th>Blue slider</th><th>Yellow slider</th></tr></thead><tbody>
@@ -809,7 +968,7 @@ const ExpertManual = ({only,print}) => {
     </S>
 
     <S id="word" title="📝 Word Buttons">
-      <p><strong>Ask:</strong> "What words do you see on the buttons?" and "What is on the bomb's sticker?"</p>
+      <p><strong>Ask:</strong> "What words do you see on the buttons?" and "What is on the bomb's sticker?"</p><MANUAL.Ask>「按鈕上有哪些字？」和「炸彈的貼紙上是什麼？」</MANUAL.Ask>
       <p><strong>Step 1:</strong> Is the sticker an animal or a food?</p>
       <p>• If the sticker is an <strong>animal</strong> (cat, dog, bird, rabbit, monkey, tiger) → press the word with the <strong>MOST</strong> letters.</p>
       <p>• If the sticker is a <strong>food</strong> (apple, banana, cake, egg, pizza, bread) → press the word with the <strong>FEWEST</strong> letters.</p>
@@ -819,7 +978,7 @@ const ExpertManual = ({only,print}) => {
 
     <S id="mem" title="🧠 Memory">
       <p>There are <strong>{MEMORY_RULES.length} stages</strong>. Each stage shows a number and four word buttons. The words move every stage.</p>
-      <p><strong>Every stage, ask:</strong> "What number is on the screen?" and "What are the words, from left to right?"</p>
+      <p><strong>Every stage, ask:</strong> "What number is on the screen?" and "What are the words, from left to right?"</p><MANUAL.Ask>「螢幕上是什麼數字？」和「從左到右，是哪些字？」</MANUAL.Ask>
       <p><strong>Find what to press:</strong></p>
       <table className="manual-table"><thead><tr><th>Number on screen →</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody>
         {MEMORY_RULES.map((row,i)=>(<tr key={i}><td><strong>Stage {i+1}</strong></td>{row.map((r,j)=><td key={j}>{memoryRuleText(r)}</td>)}</tr>))}
@@ -829,7 +988,7 @@ const ExpertManual = ({only,print}) => {
     </S>
 
     <S id="sympanel" title="🎨 Symbol Panel">
-      <p><strong>Ask:</strong> "What four pictures do you see?" and "What is the serial number?"</p>
+      <p><strong>Ask:</strong> "What four pictures do you see?" and "What is the serial number?"</p><MANUAL.Ask>「你看到哪四張圖？」和「序號是什麼？」</MANUAL.Ask>
       <p><strong>Step 1:</strong> Find the <strong>first NUMBER</strong> in the serial number.</p>
       <p><strong>Step 2:</strong></p>
       <p>• If the number is <strong>0, 1, 2, or 3</strong> → press the <strong>PLANT</strong> (a tree, a cactus or a flower).</p>
@@ -839,7 +998,7 @@ const ExpertManual = ({only,print}) => {
     </S>
 
     <S id="switch" title="🎛️ Switchboard">
-      <p><strong>Ask:</strong> "What color is each switch?" and "What direction is it pointing?" (up, down, left, or right)</p>
+      <p><strong>Ask:</strong> "What color is each switch?" and "What direction is it pointing?" (up, down, left, or right)</p><MANUAL.Ask>「每個開關是什麼顏色？」和「它指向哪個方向？」（上、下、左或右）</MANUAL.Ask>
       <p><strong>Step:</strong> For each switch, find its color and current direction in the table. Tell the Defuser the <strong>target direction</strong>. They tap the switch to cycle through directions.</p>
       <table className="manual-table"><thead><tr><th>Color</th><th>If pointing UP, set to:</th><th>DOWN →</th><th>LEFT →</th><th>RIGHT →</th></tr></thead><tbody>
         <tr><td className="color-cell red">Red</td><td>RIGHT</td><td>LEFT</td><td>UP</td><td>DOWN</td></tr>
@@ -851,7 +1010,7 @@ const ExpertManual = ({only,print}) => {
     </S>
 
     <S id="world" title="🌍 World Clock">
-      <p><strong>Ask:</strong> "What time does the Taipei clock show?" and "What cities do you see?"</p>
+      <p><strong>Ask:</strong> "What time does the Taipei clock show?" and "What cities do you see?"</p><MANUAL.Ask>「台北的時鐘是幾點？」和「你看到哪些城市？」</MANUAL.Ask>
       <p><strong>Step 1:</strong> Note the Taipei time (the home clock).</p>
       <p><strong>Step 2:</strong> For each city, calculate the time using the offsets below. Add or subtract hours from Taipei time.</p>
       <table className="manual-table"><thead><tr><th>City</th><th>Offset from Taipei</th></tr></thead><tbody>
@@ -868,7 +1027,7 @@ const ExpertManual = ({only,print}) => {
     </S>
 
     <S id="combo" title="🔒 Combination Lock">
-      <p><strong>Ask:</strong> "What is the serial number?"</p>
+      <p><strong>Ask:</strong> "What is the serial number?"</p><MANUAL.Ask>「序號是什麼？」</MANUAL.Ask>
       <p><strong>Step 1:</strong> Find the <strong>first LETTER</strong> and look up its value:</p>
       <table className="manual-table"><thead><tr><th>Letter</th><th>Value</th><th>Letter</th><th>Value</th><th>Letter</th><th>Value</th></tr></thead><tbody>
         <tr><td>A</td><td>5</td><td>J</td><td>7</td><td>S</td><td>9</td></tr>
@@ -895,7 +1054,10 @@ const ExpertManual = ({only,print}) => {
     {(window.EXTRA_MODULES||[]).map((m,i,all)=>{
       // Two modules can share one manual (Teen Code + Teen Code: Twins). On paper, print it once.
       const first=all.find(x=>x.Manual===m.Manual), shown=!only||only.includes(first.id);
-      return (<S key={m.id} id={m.id} title={m.name}>{print&&first!==m&&shown?<p>Use the <strong>{first.name}</strong> section. It is the same.</p>:<m.Manual only={only}/>}</S>);})}
+      return (<S key={m.id} id={m.id} title={m.name} intro={!(print&&first!==m&&shown)}>{print&&first!==m&&shown?<p>Use the <strong>{first.name}</strong> section. It is the same.</p>:<m.Manual only={only}/>}</S>);})}
+    <div className="appx-divider">📎 APPENDIX · 附錄</div>
+    <S id="appx-parts" always intro={false} title="📎 Appendix A · The Bomb · 附錄 A · 炸彈的各部分"><AppendixParts mods={shown} only={only}/></S>
+    <S id="appx-words" always intro={false} title="📎 Appendix B · Words · 附錄 B · 單字"><AppendixWords mods={shown}/></S>
   </div></MANUAL.Print.Provider>);
 };
 
@@ -944,11 +1106,12 @@ const hardness = (m) => rankOf(m)+m.puzzle;
    The order follows both levels (see PUZZLE_LEVEL): at each English level the puzzles get harder first, and only
    then does the English go up, so students never meet new words and a new kind of thinking in the same step.
    The `id` is where a device keeps the stars, so a mission keeps its id when it moves; a new mission gets the next
-   unused id, wherever it goes in the list. Each card shows the mission's levels (the highest module's). */
+   unused id, wherever it goes in the list. Each card shows the mission's levels (the highest module's).
+   `tutorial:true` (Missions 1–3) marks a tutorial mission: tutorial.html#practice walks through each one. */
 const MISSIONS = [
-  { id:"m1",  name:"Just Wires",       timer:300, modules:["colorWires"] },
-  { id:"m2",  name:"Just Clocks",      timer:300, modules:["timeLockOne"] },
-  { id:"m3",  name:"Just Monsters",    timer:300, modules:["monsterLab"] },
+  { id:"m1",  name:"Just Wires",       timer:300, modules:["colorWires"], tutorial:true },
+  { id:"m2",  name:"Just Clocks",      timer:300, modules:["timeLockOne"], tutorial:true },
+  { id:"m3",  name:"Just Monsters",    timer:300, modules:["monsterLab"], tutorial:true },
   { id:"m17", name:"Just Maps",        timer:300, modules:["worldTour"] },
   { id:"m4",  name:"First Bomb",       timer:300, modules:["colorWires","monsterLab"] },
   { id:"m18", name:"Good Morning",     timer:300, modules:["dayOrder","greetingDoor","timeLockOne"] },
@@ -1032,7 +1195,7 @@ const SettingsPanel = ({onStartGame,fun,setFun}) => {
     <div className="setting-group"><label>MODULES: {moduleCount}</label><input type="range" min={1} max={10} value={moduleCount} onChange={e=>changeCount(Number(e.target.value))} className="module-slider"/></div>
     <div className="setting-group"><label>MODULE POOL ({sel.length} selected)</label>
       <p className="pool-note">{sel.length>moduleCount?`Each bomb gets ${moduleCount} of these ${sel.length} at random.`:sel.length===moduleCount?`Every bomb gets these ${moduleCount}. Add more for a random pick.`:sel.length===1?`Every bomb gets ${moduleCount} copies of this module.`:`Every bomb gets these ${sel.length}, plus ${moduleCount-sel.length} more ${moduleCount-sel.length===1?"copy":"copies"} to make ${moduleCount}.`}</p>
-      <div className="module-toggles">{SORTED_MODULES.map(mod=>(<button key={mod.id} onClick={()=>toggle(mod.id)} className={`module-toggle ${sel.includes(mod.id)?"active":""} ${sel.length===1&&sel.includes(mod.id)?"locked":""}`}><span className="toggle-name">{mod.name}</span><span className="toggle-diff">{mod.difficulty} · {puzzleTag(mod.puzzle)}</span></button>))}</div></div>
+      <div className="module-toggles">{SORTED_MODULES.map(mod=>(<button key={mod.id} onClick={()=>toggle(mod.id)} className={`module-toggle ${sel.includes(mod.id)?"active":""} ${sel.length===1&&sel.includes(mod.id)?"locked":""}`}><span className="toggle-name">{mod.name}</span><span className="toggle-diff">{mod.difficulty} · {puzzleTag(mod.puzzle)}{mod.solo?" · 🎯 SOLO":""}</span></button>))}</div></div>
     <div className="setting-group"><label>LAST MODULE</label><div className="timer-selector"><button onClick={()=>setFinale(true)} className={`timer-btn ${finale?"active":""}`}>🔒 LOCKED UNTIL THE END</button><button onClick={()=>setFinale(false)} className={`timer-btn ${!finale?"active":""}`}>ALL OPEN</button></div>
       <p className="pool-note" style={{marginTop:"0.5rem"}}>{finale?(moduleCount>=3?"The hardest module stays locked until the others are defused.":"Needs 3 or more modules, so this bomb has no lock."):"All modules can be played from the start."}</p></div>
     <div className="setting-group"><label>FUN MODE</label><div className="timer-selector"><button onClick={()=>setFun(false)} className={`timer-btn ${!fun?"active":""}`}>OFF</button><button onClick={()=>setFun(true)} className={`timer-btn ${fun?"active":""}`}>🎲 ON</button></div>
@@ -1102,10 +1265,10 @@ const BombComponent = ({config,team,onGameEnd}) => {
     {config.fun&&<AlarmClock active={gameStatus==="playing"}/>}
     {gameStatus==="countdown"&&<div className="countdown-overlay"><div className="countdown-number">{countdown>0?countdown:"GO!"}</div></div>}
     <div className="bomb-header"><div className="timer-display" style={{color:tc,textShadow:`0 0 15px ${tc}`}}>{Math.floor(timeLeft/60)}:{String(timeLeft%60).padStart(2,"0")}{strikes>0&&<span className="speed-badge">⏩ ×{speed}</span>}</div>
-      <div className="serial-display">{team&&<div className="team-tag">{team[0]} {team[1]}{config.mission?` · MISSION ${config.mission.num}`:""}</div>}<span className="serial-label">SN:</span><span className="serial-value">{serialNumber}</span><div className="manual-code-tag">MANUAL CODE {getManualCode()}</div></div>
+      <div className="serial-display">{team&&<div className="team-tag">{team[0]} {team[1]}{config.mission?` · MISSION ${config.mission.num}`:""}</div>}<span className="serial-label">Serial Number:</span><span className="serial-value">{serialNumber}</span><div className="manual-code-tag">MANUAL CODE {getManualCode()}</div></div>
       <div className="bomb-plate"><span className="battery-row">{Array.from({length:bomb.batteries},(_,i)=>{const t=(bomb.batteryTypes||[])[i]||"AA";return <img key={i} className="pixel-art" alt={`${t} battery`} src={batterySrc(t)} width={BATTERY_CANVAS.w*3} height={BATTERY_CANVAS.h*3}/>;})}</span><span className="sticker"><img className="pixel-art" alt={bomb.sticker.name} src={stickerSrc(bomb.sticker)} width={48} height={48}/></span></div>
       <div className="strikes-display">{Array.from({length:maxStrikes},(_,i)=>(<span key={i} className={`strike-indicator ${i<strikes?"active":""}`}>{i<strikes?"❌":"⭕"}</span>))}<button className="mute-btn" aria-label={muted?"sound off":"sound on"} onClick={()=>{SFX.setMuted(!muted);setMuted(!muted);}}>{muted?"🔇":"🔊"}</button></div></div>
-    <div className={`modules-grid ${dark?"lights-out":""}`}>{config.modules.map(mod=>(<ModuleWrapper key={mod.id} module={mod} serialNumber={serialNumber} bomb={bomb} locked={finaleLocked&&mod.id===config.finaleId} finale={mod.id===config.finaleId} onComplete={id=>{stat(id).solved=true;if(completed.length+1<config.modules.length)SFX.defuse();setCompleted(p=>[...p,id]);}} onStrike={()=>handleStrike(mod.id)}/>))}{config.fun&&<BombQuiz bomb={bomb} active={gameStatus==="playing"} onStrike={()=>handleStrike("fun")}/>}</div></div>);
+    <div className={`modules-grid ${dark?"lights-out":""} ${config.modules.length<3&&!config.modules.some(m=>m.wide)?"few":""}`}>{config.modules.map(mod=>(<ModuleWrapper key={mod.id} module={mod} serialNumber={serialNumber} bomb={bomb} locked={finaleLocked&&mod.id===config.finaleId} finale={mod.id===config.finaleId} onComplete={id=>{stat(id).solved=true;if(completed.length+1<config.modules.length)SFX.defuse();setCompleted(p=>[...p,id]);}} onStrike={()=>handleStrike(mod.id)}/>))}{config.fun&&<BombQuiz bomb={bomb} active={gameStatus==="playing"} onStrike={()=>handleStrike("fun")}/>}</div></div>);
 };
 
 /* ===== RESULTS ===== */
@@ -1143,11 +1306,13 @@ const MissionSelect = ({progress,onPick,fun,setFun}) => {
   const next=MISSIONS.find(m=>!((progress[m.id]||{}).stars));
   return (<div className="settings-panel" style={{maxWidth:"760px"}}><h2>🎯 MISSIONS</h2>
     <p className="mission-total">★ {total} / {MISSIONS.length*3}</p>
+    <a className="tutorial-link" href="tutorial.html#practice">📘 New? Missions 1–3 are the tutorial · 第一次玩？任務 1–3 是教學任務 ▶</a>
     <div className="mission-grid">{MISSIONS.map(m=>{const st=(progress[m.id]||{}).stars||0;return (
       <button key={m.id} className={`mission-card ${st>0?"done":""} ${next&&next.id===m.id?"next":""}`} onClick={()=>{SFX.unlock();onPick(m);}}>
         <span className="mission-num">{m.num}</span><span className="mission-name">{m.name}</span>
         <span className="mission-stars">{"★".repeat(st)}<i>{"★".repeat(3-st)}</i></span>
         <span className="mission-meta">{m.modules.length} module{m.modules.length===1?"":"s"} · {fmtTime(m.timer)}</span><span className="mission-meta">{missionLevels(m)}</span>
+        {m.tutorial&&<span className="mission-tutorial">📘 TUTORIAL · 教學</span>}
         {next&&next.id===m.id&&<span className="mission-next">NEXT</span>}</button>);})}</div>
     <div className="fun-row"><button onClick={()=>setFun(!fun)} className={`timer-btn ${fun?"active":""}`}>🎲 FUN MODE: {fun?"ON":"OFF"}</button><span>{FUN_NOTE}</span></div></div>);
 };
@@ -1169,7 +1334,7 @@ function App(){
   const nextMission=config&&config.mission?MISSIONS[config.mission.num]:null; /* num is 1-based, so this is the one after */
   const openManualFor=(cfg)=>{setManualOnly(cfg.mission?{label:`MISSION ${cfg.mission.num}`,ids:cfg.mission.modules}:{label:"THIS BOMB",ids:[...new Set(cfg.modules.map(m=>m.baseId))]});setScreen("manual-only");};
   return (<div className="app">
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet"/>
     <style>{`
       *{margin:0;padding:0;box-sizing:border-box;}
       .app{min-height:100vh;background:linear-gradient(135deg,#667eea 0%,#764ba2 15%,#2d1b4e 35%,#1a1a2e 50%,#0a0e17 100%);color:#eee;font-family:'Share Tech Mono','Courier New',monospace;}
@@ -1215,11 +1380,17 @@ function App(){
       @keyframes countPulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.2);opacity:0.8;}}
       .bomb-header{display:flex;justify-content:space-between;align-items:center;background:#1a1a2e;padding:1.25rem 1.5rem;border-radius:8px;margin-bottom:1.5rem;border:1px solid #333;flex-wrap:wrap;gap:0.75rem;}
       .timer-display{font-family:'Orbitron',sans-serif;font-size:2.5rem;font-weight:700;letter-spacing:2px;}
-      .serial-display{font-size:0.9rem;color:#888;}.serial-label{margin-right:0.5rem;}
-      .serial-value{font-family:'JetBrains Mono',monospace;font-size:1.1rem;color:#ffcc00;letter-spacing:2px;}
+      .serial-display{font-size:0.9rem;color:#888;}.serial-label{margin-right:0.5rem;color:#bbb;} /* "Serial Number" in the same words as the manual, so students can match it */
+      .serial-value{font-family:'JetBrains Mono',monospace;font-size:1.1rem;color:#ffcc00;letter-spacing:2px;white-space:nowrap;display:inline-block;}
       .strikes-display{display:flex;gap:0.5rem;font-size:1.5rem;align-items:center;}.speed-badge{font-size:0.9rem;margin-left:0.6rem;color:#ff8800;text-shadow:none;letter-spacing:0;vertical-align:middle;}.mute-btn{margin-left:0.75rem;background:transparent;border:1px solid #444;border-radius:6px;font-size:1.1rem;padding:0.2rem 0.45rem;cursor:pointer;}.strike-indicator{opacity:0.3;transition:all 0.3s;}.strike-indicator.active{opacity:1;animation:strikeFlash 0.5s ease;}
       @keyframes strikeFlash{0%,100%{transform:scale(1);}50%{transform:scale(1.3);}}
       .modules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;margin-bottom:1.5rem;}
+      /* A bomb with 1 or 2 modules: each module stays the size it has on a 3-module bomb (centred), instead of
+         stretching across the whole screen. --g is the grid's width (the bomb's width minus padding and border).
+         Modules marked wide (World Tour) opt out: they may use the whole width. */
+      .bomb-container{container-type:inline-size;}
+      .modules-grid.few{--g:calc(100cqw - 3rem - 6px);grid-template-columns:repeat(auto-fit,minmax(260px,calc((var(--g) - 2.5rem) / 3)));justify-content:center;}
+      @container (max-width:874px){.modules-grid.few{grid-template-columns:repeat(auto-fit,minmax(260px,calc((var(--g) - 1.25rem) / 2)));}}
       .module-wrapper{background:#1a1a2e;border:2px solid #333;border-radius:8px;position:relative;overflow:hidden;transition:all 0.3s;}.module-wrapper.success{border-color:#4caf50;background:rgba(76,175,80,0.1);}
       .module-status-indicator{position:absolute;top:0.5rem;right:0.5rem;z-index:10;}
       .status-icon{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;background:#4caf50;color:#fff;border-radius:50%;font-size:1.2rem;font-weight:bold;}
@@ -1248,6 +1419,24 @@ function App(){
       .manual-section h2{font-size:1rem;padding:0.75rem;margin:0;background:#e8e0d0;border-bottom:1px solid #ddd;user-select:none;}
       .manual-section h2:hover{background:#ddd8c8;}
       .manual-section>div{padding:0.75rem;}
+      .mi-box{background:#eef3f7;border:1px solid #b9c9d6;border-radius:6px;padding:0.55rem 0.7rem;margin-bottom:0.8rem;}
+      .mi-row+.mi-row{margin-top:0.45rem;padding-top:0.45rem;border-top:1px dashed #c4d2dd;}
+      .mi-head{font-size:0.72rem;font-weight:bold;color:#2f5470;letter-spacing:0.5px;margin-bottom:0.15rem;}
+      .manual-section p.mi-en{margin-bottom:0.05rem;}
+      .manual-section p.mi-zh{color:#5a4a2a;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;margin-bottom:0.3rem;}
+      .manual-section{scroll-margin-top:4.5rem;}
+      .appx-divider{margin:1.2rem 0 0.5rem;padding-top:0.6rem;border-top:3px double #b8a88a;font-weight:bold;letter-spacing:2px;color:#6b5320;font-size:0.85rem;}
+      .appx-part{margin-bottom:0.7rem;}.appx-part h4,.appx-words h4{font-size:0.85rem;margin:0.2rem 0 0.25rem;color:#2f5470;}
+      .appx-words{margin-bottom:0.8rem;}
+      .appx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 10px;}
+      .appx-w{display:flex;justify-content:space-between;gap:6px;font-size:0.8rem;border-bottom:1px dotted #cfc4ad;padding:2px 0;}
+      .appx-w span{color:#5a4a2a;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;text-align:right;}
+      .htp-row{margin-bottom:0.55rem;}.manual-section .htp-row p{margin-bottom:0.1rem;}
+      .manual-section p.htp-zh{color:#5a4a2a;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;}
+      .htp-btn{text-decoration:none;display:block;}
+      .tutorial-link{display:block;text-align:center;margin:-0.5rem 0 1rem;padding:0.6rem;border:1px dashed #36e0ff;border-radius:6px;color:#36e0ff;text-decoration:none;font-size:0.85rem;font-family:'Share Tech Mono','Noto Sans TC',monospace;}
+      .tutorial-link:hover{background:rgba(54,224,255,0.1);}
+      .mission-tutorial{font-size:0.6rem;color:#36e0ff;letter-spacing:1px;font-family:'Noto Sans TC','Share Tech Mono',sans-serif;}
       .manual-section p{font-size:0.8rem;margin-bottom:0.3rem;}.manual-list{font-size:0.7rem;color:#555;line-height:1.8;}
       .manual-table{width:100%;border-collapse:collapse;font-size:0.75rem;margin:0.5rem 0;}
       .manual-table th,.manual-table td{border:1px solid #999;padding:0.3rem;text-align:center;}
@@ -1339,9 +1528,9 @@ function App(){
       .confetti-bg{position:absolute;inset:0;background:radial-gradient(circle,rgba(76,175,80,0.15) 0%,transparent 70%);animation:bgPulse 2s ease-in-out infinite;}
       .explosion-bg{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,100,0,0.2) 0%,transparent 70%);animation:bgPulse 2s ease-in-out infinite;}
       @keyframes bgPulse{0%,100%{transform:scale(1);opacity:0.5;}50%{transform:scale(1.3);opacity:0.3;}}
-      @media(max-width:768px){.game-title{font-size:2rem;}.bomb-icon{font-size:5rem;}.bomb-header{flex-direction:column;text-align:center;}.timer-display{font-size:2rem;}.modules-grid{grid-template-columns:1fr;}.manual-overlay{width:100%;}.menu-btn{padding:0.8rem 2rem;font-size:0.9rem;}.settings-panel{margin:1rem;padding:1.5rem;}}
+      @media(max-width:768px){.game-title{font-size:2rem;}.bomb-icon{font-size:5rem;}.bomb-header{flex-direction:column;text-align:center;}.timer-display{font-size:2rem;}.modules-grid,.modules-grid.few{grid-template-columns:1fr;}.manual-overlay{width:100%;}.menu-btn{padding:0.8rem 2rem;font-size:0.9rem;}.settings-panel{margin:1rem;padding:1.5rem;}}
     `}</style>
-    {screen==="menu"&&(<div className="menu-screen"><div className="bomb-icon">💣</div><h1 className="game-title">ESL BOMB SQUAD</h1><p className="game-subtitle">Communication Under Pressure</p>{TEST_MODE&&<p style={{color:"#f1c40f",marginTop:"-2rem",marginBottom:"2rem",letterSpacing:"3px"}}>TEST MODE</p>}<div className="menu-buttons"><button className="team-btn" onClick={nextTeam}>TEAM: {team[0]} {team[1]} <span>tap to change</span></button><button className="menu-btn primary" onClick={()=>setScreen("missions")}>🎯 MISSIONS</button><button className="menu-btn secondary" onClick={()=>{setManualOnly(null);setScreen("manual-only");}}>📖 EXPERT MANUAL</button><button className="menu-btn tertiary" onClick={()=>setScreen("settings")}>🛠 FREE PLAY</button><button className="menu-btn tertiary" onClick={()=>setShowQR(true)}>📱 SHOW QR CODE</button></div><p className="version-tag">v{MANUAL.VERSION} · MANUAL CODE {getManualCode()}</p>{showQR&&<GameQR onClose={()=>setShowQR(false)}/>}</div>)}
+    {screen==="menu"&&(<div className="menu-screen"><div className="bomb-icon">💣</div><h1 className="game-title">ESL BOMB SQUAD</h1><p className="game-subtitle">Communication Under Pressure</p>{TEST_MODE&&<p style={{color:"#f1c40f",marginTop:"-2rem",marginBottom:"2rem",letterSpacing:"3px"}}>TEST MODE</p>}<div className="menu-buttons"><button className="team-btn" onClick={nextTeam}>TEAM: {team[0]} {team[1]} <span>tap to change</span></button><button className="menu-btn primary" onClick={()=>setScreen("missions")}>🎯 MISSIONS</button><a className="menu-btn tertiary htp-btn" href="tutorial.html">📘 HOW TO PLAY · 怎麼玩</a><button className="menu-btn secondary" onClick={()=>{setManualOnly(null);setScreen("manual-only");}}>📖 EXPERT MANUAL</button><button className="menu-btn tertiary" onClick={()=>setScreen("settings")}>🛠 FREE PLAY</button><button className="menu-btn tertiary" onClick={()=>setShowQR(true)}>📱 SHOW QR CODE</button></div><p className="version-tag">v{MANUAL.VERSION} · MANUAL CODE {getManualCode()}</p>{showQR&&<GameQR onClose={()=>setShowQR(false)}/>}</div>)}
     {screen==="missions"&&(<div><button className="back-btn" onClick={()=>setScreen("menu")}><span className="back-arrow">←</span><span><span className="back-en">Back</span><span className="back-zh">返回</span></span></button><MissionSelect progress={progress} fun={fun} setFun={setFun} onPick={m=>startGame({mission:m,fun})}/></div>)}
     {screen==="settings"&&(<div><button className="back-btn" onClick={()=>setScreen("menu")}><span className="back-arrow">←</span><span><span className="back-en">Back</span><span className="back-zh">返回</span></span></button><SettingsPanel onStartGame={startGame} fun={fun} setFun={setFun}/></div>)}
     {screen==="playing"&&config&&(<div className="game-layout"><button className="back-btn" onClick={reset}><span className="back-arrow">←</span><span><span className="back-en">Quit</span><span className="back-zh">離開</span></span></button>{TEST_MODE&&<button className={`manual-toggle ${showManual?"active":""}`} onClick={()=>setShowManual(!showManual)}>{showManual?"✕ Close Manual":"📖 Manual (TEST)"}</button>}<BombComponent key={gameKey} config={config} team={team} onGameEnd={endGame}/>{TEST_MODE&&<div className={`manual-overlay ${showManual?"visible":""}`}><ExpertManual only={[...new Set(config.modules.map(m=>m.baseId))]}/></div>}</div>)}

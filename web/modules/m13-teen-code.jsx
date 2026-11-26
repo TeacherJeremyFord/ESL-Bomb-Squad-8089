@@ -61,7 +61,7 @@
   /* --- Expert (one manual for both tiers: the lock number says which) --- */
   const TeenCodeManual = () => {
     if (React.useContext(MANUAL.Print)) return (<div>
-      <p><strong>Ask:</strong> "What is the lock number?" Find it in the list. Say the numbers. The Defuser presses them in order.</p>
+      <p><strong>Ask:</strong> "What is the lock number?" Find it in the list. Say the numbers. The Defuser presses them in order.</p><MANUAL.Ask>「鎖的號碼是多少？」</MANUAL.Ask>
       <table className="manual-table"><thead><tr><th>Lock number</th><th>The code</th></tr></thead><tbody>
         {MANUAL.codebook("teenCode").map((n) => <tr key={n}><td>{n}</td><td style={{ textAlign: "left" }}>{makeRound(n).seq.map((x) => WORD[x]).join(", ")}</td></tr>)}
       </tbody></table>
@@ -74,7 +74,7 @@
     const [entry, setEntry] = useState(""), [round, setRound] = useState(null);
     const show = () => { const n = parseInt(entry, 10); if (n >= 1000 && n <= 9999) setRound(makeRound(n)); };
     return (<div>
-      <p><strong>Ask:</strong> "What is the lock number?" Write it here and press SHOW.</p>
+      <p><strong>Ask:</strong> "What is the lock number?" Write it here and press SHOW.</p><MANUAL.Ask>「鎖的號碼是多少？」</MANUAL.Ask>
       <div className="lr-start"><input inputMode="numeric" maxLength={4} value={entry} onChange={(e) => setEntry(e.target.value.replace(/\D/g, ""))} placeholder="0000" /><button onClick={show}>SHOW</button></div>
       {round && <ol className="tc-code">{round.seq.map((n) => <li key={n}>{WORD[n]}</li>)}</ol>}
       <div className="lr-rules">
@@ -99,8 +99,17 @@
   document.head.appendChild(css);
 
   const _test = Object.assign(TEST, { makeRound, newCode, twinOf, TEENS, TYS, WORD, LENGTH });
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = [["thirteen", "十三"], ["fourteen", "十四"], ["fifteen", "十五"], ["sixteen", "十六"], ["seventeen", "十七"], ["eighteen", "十八"], ["nineteen", "十九"], ["twenty", "二十"], ["thirty", "三十"], ["forty", "四十"], ["fifty", "五十"], ["sixty", "六十"], ["seventy", "七十"], ["eighty", "八十"], ["ninety", "九十"], ["lock", "鎖"], ["number", "號碼；數字"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["A <b>keypad</b> with numbers like 13, 30, 14, 40…", "一個<b>數字鍵盤</b>，上面有 13、30、14、40… 這樣的數字。"],
+    play: ["You read a five-number code in English words. Say each number clearly. The Defuser presses them in order. Listen for -teen and -ty!",
+      "你唸出一組用英文字寫的五個數字密碼。每個數字都要說清楚。拆彈員照順序按。注意聽 -teen 和 -ty！"],
+    find: [MANUAL.intro.number("LOCK NUMBER", "鎖的號碼")],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push(
-    { id: "teenCode", name: "🔐 Teen Code", type: "teenCode", difficulty: "A2", Component: makeModule(false), Manual: TeenCodeManual, _test },
-    { id: "teenCodeTwins", name: "🔐 Teen Code: Twins", type: "teenCodeTwins", difficulty: "B1", Component: makeModule(true), Manual: TeenCodeManual, _test },
+    { id: "teenCode", name: "🔐 Teen Code", type: "teenCode", difficulty: "A2", vocab: VOCAB, uses: ["number"], intro: INTRO, Component: makeModule(false), Manual: TeenCodeManual, _test },
+    { id: "teenCodeTwins", name: "🔐 Teen Code: Twins", type: "teenCodeTwins", difficulty: "B1", vocab: VOCAB, uses: ["number"], intro: INTRO, Component: makeModule(true), Manual: TeenCodeManual, _test },
   );
 })();

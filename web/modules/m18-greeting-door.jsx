@@ -110,7 +110,7 @@
 
   /* --- Expert --- */
   const Manual = () => (<div className="gd-manual">
-    <p>There is a door with a clock. Ask: <strong>"What time is it? Is it AM or PM?"</strong></p>
+    <p>There is a door with a clock. Ask: <strong>"What time is it? Is it AM or PM?"</strong></p><MANUAL.Ask>「現在幾點？是 AM 還是 PM？」</MANUAL.Ask>
     <p>Then tell the Defuser what to say to the door.</p>
     <table className="manual-table"><thead><tr><th>Time</th><th>Say</th></tr></thead><tbody>
       <tr><td>5:00 AM – 11:59 AM</td><td><strong>Good morning</strong></td></tr>
@@ -155,9 +155,22 @@
   document.head.appendChild(css);
 
   const _test = Object.assign(TEST, { GREETINGS, DEAL, greetingAt, timeFor, makeDoors, fmt, clock });
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = ["good", ["morning", "早上"], ["afternoon", "下午"], ["evening", "傍晚"], "night", "time", ["AM", "上午（半夜 12 點到中午）"], ["PM", "下午（中午到半夜 12 點）"], "door", ["clock", "時鐘"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = (doors) => ({
+    see: ["A <b>door with a clock</b> on it (AM or PM), and four buttons: GOOD MORNING, GOOD AFTERNOON, GOOD EVENING, GOOD NIGHT.",
+      "一扇<b>門</b>，門上有一個<b>時鐘</b>（AM 或 PM），還有四個按鈕：GOOD MORNING、GOOD AFTERNOON、GOOD EVENING、GOOD NIGHT。"],
+    play: doors === 1
+      ? ["The Defuser reads the time. Say the right greeting. The Defuser presses it and the door opens.",
+         "拆彈員唸出時間。你說出正確的問候語。拆彈員按下去，門就會打開。"]
+      : [`The Defuser reads the time. Say the right greeting. The Defuser presses it, the door opens, and the next door comes. There are ${doors} doors.`,
+         `拆彈員唸出時間。你說出正確的問候語。拆彈員按下去，門打開，下一扇門就會出現。一共有 ${doors} 扇門。`],
+    find: [MANUAL.intro.onModule, ["The Defuser can do this one alone. The rule is in this manual, so you can help or check.", "拆彈員可以自己完成。規則在手冊裡，你可以幫忙或檢查。"]],
+  });
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push(
-    { id: "greetingDoor", name: "🚪 Greeting Door", type: "greetingDoor", difficulty: "A1", puzzle: 1, Component: makeModule(1), Manual, _test },
-    { id: "greetingDoor3", name: "🚪 Greeting Door: Three Doors", type: "greetingDoor3", difficulty: "A1", puzzle: 2, Component: makeModule(3), Manual, _test },
-    { id: "greetingDoor5", name: "🚪 Greeting Door: Five Doors", type: "greetingDoor5", difficulty: "A1", puzzle: 3, Component: makeModule(5), Manual, _test },
+    { id: "greetingDoor", name: "🚪 Greeting Door", type: "greetingDoor", difficulty: "A1", vocab: VOCAB, uses: [], intro: INTRO(1), puzzle: 1, Component: makeModule(1), Manual, _test },
+    { id: "greetingDoor3", name: "🚪 Greeting Door: Three Doors", type: "greetingDoor3", difficulty: "A1", vocab: VOCAB, uses: [], intro: INTRO(3), puzzle: 2, Component: makeModule(3), Manual, _test },
+    { id: "greetingDoor5", name: "🚪 Greeting Door: Five Doors", type: "greetingDoor5", difficulty: "A1", vocab: VOCAB, uses: [], intro: INTRO(5), puzzle: 3, Component: makeModule(5), Manual, _test },
   );
 })();

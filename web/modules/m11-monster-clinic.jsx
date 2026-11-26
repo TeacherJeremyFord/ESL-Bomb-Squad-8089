@@ -123,9 +123,19 @@
   `;
   document.head.appendChild(css);
 
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = ["sick", "fever", "ear", "eye", "mouth", "nose", "leg", "head", "hair", "hand", "face", "doctor", "nurse", "hot", "cold", "how many", "have/has", ["monster", "怪獸"], ["thermometer", "溫度計"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["A <b>monster</b> with one to three heads, a <b>thermometer</b>, a cold pack, a hot water bag and an OK button.",
+      "一隻有一到三個頭的<b>怪獸</b>、一支<b>溫度計</b>、冰袋、熱水袋和 OK 按鈕。"],
+    play: ["You are the doctor and have the Doctor Book. The Defuser is the nurse. Go step by step: the Defuser touches the right parts in the right order, or presses OK if the monster is not sick.",
+      "你是醫生，有醫生手冊。拆彈員是護士。一步一步來：拆彈員照順序摸對的地方；如果怪獸沒有生病，就按 OK。"],
+    find: [MANUAL.intro.serial("one number (Step 3: is that number in it?)", "一個數字（步驟 3：那個數字有沒有在序號裡？）")],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push({
     id: "monsterClinic", name: "🩺 Monster Clinic", type: "monsterClinic", difficulty: "B1",
-    Component: MonsterClinicModule, Manual: MonsterClinicManual,
+    vocab: VOCAB, uses: ["serial"], intro: INTRO, Component: MonsterClinicModule, Manual: MonsterClinicManual,
     _test: Object.assign(TEST, { makeMonster, solution }),
   });
 })();

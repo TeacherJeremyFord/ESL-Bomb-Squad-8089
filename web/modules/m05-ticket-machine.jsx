@@ -109,10 +109,10 @@
     <MapDrawing />
     <table className="manual-table"><thead><tr><th>Line</th><th>Go by</th></tr></thead>
       <tbody>{LINES.map(([a, b, w]) => <tr key={a + b}><td>{a} – {b}</td><td>{w.join(", ")}</td></tr>)}</tbody></table>
-    <p>1. Ask: "Where do you go from? Where do you go to?"</p>
+    <p>1. Ask: "Where do you go from? Where do you go to?"</p><MANUAL.Ask>「你從哪裡出發？你要去哪裡？」</MANUAL.Ask>
     <p>2. Find the way on the map. Use the way with <strong>the fewest stops</strong>.</p>
     <p>3. If two ways have the same stops, go by MRT or train first. They are fast.</p>
-    <p>4. Ask: "What is closed today?" Do not go by that.</p>
+    <p>4. Ask: "What is closed today?" Do not go by that.</p><MANUAL.Ask>「今天什麼不能搭？」</MANUAL.Ask>
     <p>5. If it is <strong>rainy</strong>, do not go by bike, and do not walk (no "on foot").</p>
     <p>6. Tell the Defuser <strong>how</strong> to go: "From the bank, go to the park by MRT."</p>
   </div>);
@@ -135,9 +135,19 @@
   `;
   document.head.appendChild(css);
 
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = ["car", "bike", "bus", "train", "taxi", "on foot", "MRT", "plane", "ship", "boat", "bank", "library", "zoo", "farm", "bookstore", "park", "home", "school", "lake", "sea", "from", "to", "by", "go", "walk", "where", "how", ["closed", "關閉的；停駛"], ["stop", "站"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["Where you go <b>FROM</b> and <b>TO</b>, a board of what is <b>closed</b> today, the <b>weather</b>, and buttons for ways (MRT, bus, bike…) and stops.",
+      "從哪裡出發（<b>FROM</b>）、要去哪裡（<b>TO</b>）、今天<b>停駛</b>的告示牌、<b>天氣</b>，還有交通方式（捷運、公車、腳踏車…）和站名的按鈕。"],
+    play: ["You find the best way on the city map. The Defuser buys the trip one part at a time: the way, then the stop.",
+      "你在城市地圖上找出最好的路線。拆彈員一段一段買票：先選交通方式，再選站。"],
+    find: [MANUAL.intro.onModule],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push({
     id: "ticketMachine", name: "🎫 Ticket Machine", type: "ticketMachine", difficulty: "B1",
-    Component: TicketMachineModule, Manual: TicketMachineManual,
+    vocab: VOCAB, uses: [], intro: INTRO, Component: TicketMachineModule, Manual: TicketMachineManual,
     _test: Object.assign(TEST, { makeBoard, bestRoute, openWays }),
   });
 })();

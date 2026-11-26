@@ -125,8 +125,8 @@
     const [entry, setEntry] = useState(""), [b, setB] = useState(null);
     const show = () => { const n = parseInt(entry, 10); if (n >= 1000 && n <= 9999) setB(makeBoard(n)); };
     return (<div>
-      {print ? <p><strong>Ask:</strong> "What is the plug number?" Find it in the plug book at the end of this section.</p> : <>
-      <p><strong>Ask:</strong> "What is the plug number?" Write it here and press SHOW.</p>
+      {print ? <><p><strong>Ask:</strong> "What is the plug number?" Find it in the plug book at the end of this section.</p><MANUAL.Ask>「插頭號碼是多少？」</MANUAL.Ask></> : <>
+      <p><strong>Ask:</strong> "What is the plug number?" Write it here and press SHOW.</p><MANUAL.Ask>「插頭號碼是多少？」</MANUAL.Ask>
       <div className="lr-start"><input inputMode="numeric" maxLength={4} value={entry} onChange={(e) => setEntry(e.target.value.replace(/\D/g, ""))} placeholder="0000" /><button onClick={show}>SHOW</button></div>
       {b && <div className="mp-sentences">{SOCKETS.map((k) => <p key={k}><b style={{ color: CABLE[k] }}>{k}:</b> {text(b.sentences[k])}</p>)}</div>}</>}
       <div className="lr-rules">
@@ -166,9 +166,18 @@
   `;
   document.head.appendChild(css);
 
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = ["I am", "you are", "he is", "she is", "it is", "we are", "they are", "this/these", "that/those", "happy", "angry", "sad", "fine", "good", "great", "boy", "girl", "dog", "cat", ["plug", "插頭"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["<b>Six sockets with cables</b>, and <b>faces</b> in a front row and a back row.", "<b>六個插座和電線</b>，還有前排和後排的<b>臉</b>。"],
+    play: ["You read six sentences about feelings. The Defuser plugs each cable into the face that the sentence is about.",
+      "你唸六個關於心情的句子。拆彈員把每條電線插到句子說的那張臉。"],
+    find: [MANUAL.intro.number("PLUG NUMBER", "插頭號碼")],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push({
     id: "moodPlugs", name: "🔌 Mood Plugs", type: "moodPlugs", difficulty: "B1",
-    Component: MoodPlugsModule, Manual: MoodPlugsManual,
+    vocab: VOCAB, uses: ["number"], intro: INTRO, Component: MoodPlugsModule, Manual: MoodPlugsManual,
     _test: Object.assign(TEST, { makeBoard, matches, text, SOCKETS }),
   });
 })();

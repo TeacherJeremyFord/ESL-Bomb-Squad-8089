@@ -135,7 +135,7 @@
           {DAYS.map((d, c) => { const w = CAL[person][c][h]; return <td key={d} className={w ? "busy" : "free"}>{w || ""}</td>; })}</tr>))}</tbody>
       </table></div>);
   const Rules = () => (<>
-    <p><strong>Ask:</strong> "Who do you meet?" Find that person's week. You are that person!</p>
+    <p><strong>Ask:</strong> "Who do you meet?" Find that person's week. You are that person!</p><MANUAL.Ask>「你要跟誰見面？」</MANUAL.Ask>
     <p>The Defuser has a calendar with three days. On each day, four times are <strong>free</strong>.
       In your calendar, an <strong>empty box</strong> is free. A box with words is <strong>busy</strong>.</p>
     <p>Only <strong>one</strong> time is free for you <strong>and</strong> the Defuser. Find it! Then the Defuser presses it.</p>
@@ -202,6 +202,16 @@
   document.head.appendChild(css);
 
   const _test = Object.assign(TEST, { WEEKS, CAL, PEOPLE, DAYS, HOURS, isFree, hourText, makeRound, bothFree });
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = [["meet", "見面"], ["free", "有空的"], ["busy", "忙碌的"], ["calendar", "行事曆"], "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "time", "dad", "brother", "teacher"];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["<b>Who you meet</b> and YOUR CALENDAR: three days, with <b>FREE</b> buttons and busy times.",
+      "<b>你要跟誰見面</b>，還有 YOUR CALENDAR：三天，有 <b>FREE</b>（有空）按鈕和忙碌的時間。"],
+    play: ["You have the person's calendar. Find the one time when you are both free. The Defuser presses it.",
+      "你有那個人的行事曆。找出你們兩個都有空的那一個時間。拆彈員按下去。"],
+    find: [MANUAL.intro.onModule],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push(
-    { id: "meetingTime", name: "📆 Meeting Time", type: "meetingTime", difficulty: "A2", puzzle: 3, Component, Manual, _test });
+    { id: "meetingTime", name: "📆 Meeting Time", type: "meetingTime", difficulty: "A2", vocab: VOCAB, uses: [], intro: INTRO, puzzle: 3, Component, Manual, _test });
 })();

@@ -103,21 +103,21 @@
   /* --- Expert --- */
   const GiftShopManual = () => {
     if (React.useContext(MANUAL.Print)) return (<div>
-      <p><strong>Ask:</strong> "What is the shop number?" Find it in the wallet list. That is how much money you have.</p>
+      <p><strong>Ask:</strong> "What is the shop number?" Find it in the wallet list. That is how much money you have.</p><MANUAL.Ask>「商店號碼是多少？」</MANUAL.Ask>
       <table className="manual-table"><thead><tr><th>Shop number</th><th>You have…</th><th>Shop number</th><th>You have…</th></tr></thead><tbody>
         {(() => { const b = MANUAL.codebook("giftShop"), h = Math.ceil(b.length / 2); return b.slice(0, h).map((n, i) => <tr key={n}><td>{n}</td><td>{dollars(makeShop(n).wallet)}</td>{b[i + h] ? <><td>{b[i + h]}</td><td>{dollars(makeShop(b[i + h]).wallet)}</td></> : <><td /><td /></>}</tr>); })()}
       </tbody></table>
-      <p><strong>Ask:</strong> "Who is the gift for?" Then ask: "How much is it?"</p>
+      <p><strong>Ask:</strong> "Who is the gift for?" Then ask: "How much is it?"</p><MANUAL.Ask>「禮物要送給誰？」然後問：「它多少錢？」</MANUAL.Ask>
       <div className="fp-page">{Object.values(GUIDE).map((g) => <p key={g.text}>{g.text}</p>)}</div>
       <div className="lr-rules"><p>Buy <strong>only</strong> things the person wants. You can buy one, two or more of a thing.</p><p>Spend <strong>all</strong> the money. Not more, not less.</p><p>If you pay and it is not good, the prices change. Ask again!</p></div>
     </div>);
     const [entry, setEntry] = useState(""), [shop, setShop] = useState(null);
     const show = () => { const n = parseInt(entry, 10); if (n >= 1000 && n <= 9999) setShop(makeShop(n)); };
     return (<div>
-      <p><strong>Ask:</strong> "What is the shop number?" Write it here and press SHOW.</p>
+      <p><strong>Ask:</strong> "What is the shop number?" Write it here and press SHOW.</p><MANUAL.Ask>「商店號碼是多少？」</MANUAL.Ask>
       <div className="lr-start"><input inputMode="numeric" maxLength={4} value={entry} onChange={(e) => setEntry(e.target.value.replace(/\D/g, ""))} placeholder="0000" /><button onClick={show}>SHOW</button></div>
       {shop && <p className="gs-wallet">You have {dollars(shop.wallet)}.</p>}
-      <p><strong>Ask:</strong> "Who is the gift for?" Then ask: "How much is it?"</p>
+      <p><strong>Ask:</strong> "Who is the gift for?" Then ask: "How much is it?"</p><MANUAL.Ask>「禮物要送給誰？」然後問：「它多少錢？」</MANUAL.Ask>
       <div className="fp-page">{Object.values(GUIDE).map((g) => <p key={g.text}>{g.text}</p>)}</div>
       <div className="lr-rules"><p>Buy <strong>only</strong> things the person wants. You can buy one, two or more of a thing.</p><p>Spend <strong>all</strong> the money. Not more, not less.</p><p>If you pay and it is not good, the prices change. Ask again!</p></div>
     </div>);
@@ -202,12 +202,12 @@
 
   const PL_RULES = (<div className="lr-rules"><p>Buy <strong>only</strong> things the person wants, and only things the shop has. You can buy one, two or more of a thing.</p>
     <p>Spend <strong>all</strong> the money. Not more, not less.</p><p>If you pay and it is not good, you go to a <strong>new shop</strong>. Ask for the new shop number!</p></div>);
-  const PL_ASK = <p><strong>Ask:</strong> "Who is the gift for?" "How much money do you have?" "What does the shop have?" <strong>Say:</strong> "The kite is sixty dollars."</p>;
+  const PL_ASK = <><p><strong>Ask:</strong> "Who is the gift for?" "How much money do you have?" "What does the shop have?" <strong>Say:</strong> "The kite is sixty dollars."</p><MANUAL.Ask>「禮物要送給誰？」「你有多少錢？」「商店有什麼？」</MANUAL.Ask></>;
   const PriceListManual = () => {
     if (React.useContext(MANUAL.Print)) {
       const book = MANUAL.codebook("giftShopList"), halves = [book.slice(0, 5), book.slice(5)];
       return (<div>
-        <p><strong>Ask:</strong> "What is the shop number?" Find that column in the price list. All prices are in dollars.</p>
+        <p><strong>Ask:</strong> "What is the shop number?" Find that column in the price list. All prices are in dollars.</p><MANUAL.Ask>「商店號碼是多少？」</MANUAL.Ask>
         {halves.map((h, i) => (<table key={i} className="manual-table gs-ptable"><thead><tr><th>Shop number →</th>{h.map((n) => <th key={n}>{n}</th>)}</tr></thead><tbody>
           {CATALOG.map((it) => <tr key={it}><td><b>{it}</b></td>{h.map((n) => <td key={n}>{words(listShop(n).prices[it])}</td>)}</tr>)}
         </tbody></table>))}
@@ -219,7 +219,7 @@
     const [entry, setEntry] = useState(""), [shop, setShop] = useState(null);
     const show = () => { const n = parseInt(entry, 10); if (n >= 1000 && n <= 9999) setShop(listShop(n)); };
     return (<div>
-      <p><strong>Ask:</strong> "What is the shop number?" Write it here and press SHOW.</p>
+      <p><strong>Ask:</strong> "What is the shop number?" Write it here and press SHOW.</p><MANUAL.Ask>「商店號碼是多少？」</MANUAL.Ask>
       <div className="lr-start"><input inputMode="numeric" maxLength={4} value={entry} onChange={(e) => setEntry(e.target.value.replace(/\D/g, ""))} placeholder="0000" /><button onClick={show}>SHOW</button></div>
       {shop && <div className="gs-plist"><div className="gs-plist-h">PRICE LIST · shop {shop.code}</div>
         {CATALOG.map((it) => <div key={it} className="gs-prow"><span>{it}</span><b>{dollars(shop.prices[it])}</b></div>)}</div>}
@@ -251,8 +251,25 @@
   document.head.appendChild(css);
 
   Object.assign(TEST, { makeShop, pricesFor, solutions, good, cost, dollars, words, GUIDE, listShop, solve, plGood, PL_GUIDE, CATALOG });
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = ["yo-yo", "doll", "kite", "ball", "card", "gift", "flower", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "dollar", "how much", "how many", "want", "for", "thank", "box", "bag", "grandmother", "sister", "teacher", ["price", "價錢"], ["money", "錢"]];
+  const VOCAB_LIST = ["yo-yo", "doll", "kite", "ball", "card", "gift", "flower", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "dollar", "how much", "how many", "want", "for", "thank", "box", "bag", "grandmother", "sister", "teacher", "brother", "T-shirt", "pen", "book", "coffee", "tea", "cake", ["candy", "糖果"], ["cookie", "餅乾"], ["price", "價錢"], ["money", "錢"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["<b>Things in a shop</b> with prices, who the gift is for, a <b>basket</b> and a PAY button.", "<b>商店裡的東西</b>和價錢、禮物要送給誰、一個<b>購物籃</b>和 PAY 按鈕。"],
+    play: ["You know the money and what the person wants. The Defuser says the prices. Buy only things the person wants and spend all the money. Then PAY.",
+      "你知道有多少錢、那個人想要什麼。拆彈員說出價錢。只買那個人想要的東西，而且把錢剛好花完。然後按 PAY。"],
+    find: [MANUAL.intro.number("SHOP NUMBER", "商店號碼"), MANUAL.intro.paper],
+  };
+  const INTRO_LIST = {
+    see: ["Who the gift is for, <b>how much money</b> there is, <b>eight things in the shop (no prices)</b>, a basket and PAY.",
+      "禮物要送給誰、<b>有多少錢</b>、<b>店裡的八樣東西（沒有價錢）</b>、購物籃和 PAY。"],
+    play: ["You have the price list and the wish lists. The Defuser says the money and what is in the shop. Buy only wanted things and spend all the money. Then PAY.",
+      "你有價目表和願望清單。拆彈員說出有多少錢、店裡有什麼。只買想要的東西，把錢剛好花完。然後按 PAY。"],
+    find: [MANUAL.intro.number("SHOP NUMBER", "商店號碼"), ["After a mistake there is a new SHOP NUMBER. Ask again!", "失誤之後商店號碼會換。再問一次！"], MANUAL.intro.paper],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push(
-    { id: "giftShop", name: "🎁 Gift Shop", type: "giftShop", difficulty: "A2", Component: GiftShopModule, Manual: GiftShopManual, _test: TEST },
-    { id: "giftShopList", name: "🎁 Gift Shop: Price List", type: "giftShopList", difficulty: "B1", Component: PriceListModule, Manual: PriceListManual, _test: TEST },
+    { id: "giftShop", name: "🎁 Gift Shop", type: "giftShop", difficulty: "A2", vocab: VOCAB, uses: ["number"], intro: INTRO, Component: GiftShopModule, Manual: GiftShopManual, _test: TEST },
+    { id: "giftShopList", name: "🎁 Gift Shop: Price List", type: "giftShopList", difficulty: "B1", vocab: VOCAB_LIST, uses: ["number"], intro: INTRO_LIST, Component: PriceListModule, Manual: PriceListManual, _test: TEST },
   );
 })();

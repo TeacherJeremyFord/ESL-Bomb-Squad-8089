@@ -40,8 +40,41 @@
 
   const code = (text) => { const h = hash(text).toString(16).toUpperCase().padStart(14, "0").slice(-8); return h.slice(0, 4) + "-" + h.slice(4); };
 
-  window.MANUAL = {
-    VERSION, CYCLE, CODEBOOK_SIZE, codebook, pick, hash, code,
-    Print: React.createContext(false), // true while rendering the printable manual
+  /* Module intros: each module brings `intro: { see, play, find }` in its registration (built-ins: in MODULES_LIST).
+   * The manual shows it as a bilingual box at the top of the module's section; the rules under it stay English.
+   *   see  - what the Defuser has on the bomb: what this module looks like
+   *   play - how it is played / solved, in general (no answers)
+   *   find - what the module needs that is NOT on the module, and where to find it (a list)
+   * Each text is [English, 中文], HTML allowed. Keep the English simple: the Expert is a student too.
+   * These are the shared `find` lines (MANUAL.intro.serial(...), MANUAL.intro.onModule, …). */
+  const intro = {
+    serial: (en, zh) => [
+      `Uses the <b>Serial Number</b>: ${en}. It is at the top of the bomb, under the team name (like AB123-C4D56).`,
+      `要用<b>序號</b>（Serial Number）的${zh}。序號在炸彈最上面、隊名下面（像 AB123-C4D56）。`],
+    batteries: (en, zh) => [
+      `Uses the <b>batteries</b>${en}. They are at the top of the bomb, next to the sticker. Count them.`,
+      `要用<b>電池</b>${zh}。電池在炸彈最上面、貼紙旁邊。數一數有幾顆。`],
+    sticker: ["Uses the bomb's <b>sticker</b> (an animal or a food). It is at the top of the bomb, next to the batteries.",
+      "要用炸彈的<b>貼紙</b>（一種動物或食物）。貼紙在炸彈最上面、電池旁邊。"],
+    color: ["Uses the <b>bomb's color</b>: the color of the thick frame around the whole bomb.",
+      "要用<b>炸彈的顏色</b>：就是整個炸彈外面那一圈粗框的顏色。"],
+    number: (name, zh) => [
+      `The <b>${name}</b> is in a box on the module. Type it in this section (on paper: find it in the list).`,
+      `<b>${name}</b>（${zh}）在模組上的框框裡。把它輸入到這個段落（紙本手冊：在清單裡找）。`],
+    onModule: ["Everything you need is on the module.", "需要的東西都在模組上。"],
+    paper: ["Have <b>paper and a pen</b> ready.", "準備好<b>紙和筆</b>。"],
+    solo: ["<b>🎯 SOLO PUZZLE:</b> the Defuser can do it alone. There is no answer in this manual, but you can help.",
+      "<b>🎯 單人題：</b>拆彈員可以自己完成。手冊裡沒有答案，但你可以幫忙。"],
   };
+
+  window.MANUAL = {
+    VERSION, CYCLE, CODEBOOK_SIZE, codebook, pick, hash, code, intro,
+    Print: React.createContext(false), // true while rendering the printable manual
+    // Traditional Chinese for an Ask line (the questions the Expert asks), shown under it. Only the questions
+    // and their answer choices are translated; the rest of the manual stays English. Usage: <MANUAL.Ask>「…」</MANUAL.Ask>
+    Ask: ({ children }) => React.createElement("p", { className: "mk-ask-zh", lang: "zh-Hant" }, "問：", children),
+  };
+  const askCss = document.createElement("style");
+  askCss.textContent = ".mk-ask-zh{color:#6b5320;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:0.92em;margin:-0.1rem 0 0.45rem;}";
+  document.head.appendChild(askCss);
 })();

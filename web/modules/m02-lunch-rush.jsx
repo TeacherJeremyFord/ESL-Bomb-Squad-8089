@@ -173,8 +173,8 @@
   const LunchRushManual = () => {
     if (React.useContext(MANUAL.Print)) return (<div>
       <p><strong>You need a watch or a clock with seconds.</strong></p>
-      <p><strong>Ask:</strong> "What is the order number?" Find it in the order book. Then say "Ready… go!" The Defuser presses START. Start your clock at the same time.</p>
-      <p><strong>Ask:</strong> "What color is the light?"</p>
+      <p><strong>Ask:</strong> "What is the order number?" Find it in the order book. Then say "Ready… go!" The Defuser presses START. Start your clock at the same time.</p><MANUAL.Ask>「訂單號碼是多少？」</MANUAL.Ask>
+      <p><strong>Ask:</strong> "What color is the light?"</p><MANUAL.Ask>「燈是什麼顏色？」</MANUAL.Ask>
       <div className="lr-rules">{RULES.map(([k, text]) => <p key={k}>{text}</p>)}
         <p>Cook pork, beef, chicken, rice and an egg on the stove. Brown is good. Black is bad.</p>
         <p>Say the meal: BREAKFAST, LUNCH or DINNER. Press SERVE on that tray.</p>
@@ -195,12 +195,12 @@
     const el = now - t0;
     const open = game ? game.tickets.filter((t) => !done[t.tid] && el >= t.openMs && el < t.dueMs).sort((a, b) => a.dueMs - b.dueMs) : [];
     return (<div>
-      <p><strong>Ask:</strong> "What is the order number?" Write it here. Then say "Ready… go!" and press START at the same time.</p>
+      <p><strong>Ask:</strong> "What is the order number?" Write it here. Then say "Ready… go!" and press START at the same time.</p><MANUAL.Ask>「訂單號碼是多少？」</MANUAL.Ask>
       <div className="lr-start">
         <input inputMode="numeric" maxLength={4} value={entry} onChange={(e) => setEntry(e.target.value.replace(/\D/g, ""))} placeholder="0000" />
         <button onClick={start}>START</button>
       </div>
-      <p><strong>Ask:</strong> "What color is the light?"</p>
+      <p><strong>Ask:</strong> "What color is the light?"</p><MANUAL.Ask>「燈是什麼顏色？」</MANUAL.Ask>
       <div className="lr-rules">{RULES.map(([k, text]) => <p key={k}>{text}</p>)}
         <p>Cook pork, beef, chicken, rice and an egg on the stove. Brown is good. Black is bad.</p>
         <p>Say the meal: BREAKFAST, LUNCH or DINNER. Press SERVE on that tray.</p>
@@ -258,9 +258,19 @@
   `;
   document.head.appendChild(css);
 
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = ["breakfast", "lunch", "dinner", "cake", "sandwich", "hot dog", "pizza", "hamburger", "pork", "rice", "bread", "chicken", "ice cream", "beef", "egg", "apple", "banana", "orange", "milk", "juice", "water", "tea", "coffee", "cup", "want", "cook", "a/an", "like", ["stove", "爐子"], ["tray", "托盤"], ["order", "訂單"], ["serve", "上菜"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["<b>Food</b>, a <b>stove</b>, three <b>trays</b> (BREAKFAST, LUNCH, DINNER), a diet light and a START button.",
+      "<b>食物</b>、一個<b>爐子</b>、三個<b>托盤</b>（早餐、午餐、晚餐）、一個飲食燈和 START 按鈕。"],
+    play: ["You have the orders and their times. Say \"Ready… go!\" and start together. The Defuser cooks the food and serves each order on the right tray before its time is up.",
+      "你有訂單和時間。說「Ready… go!」一起開始。拆彈員煮好食物，在時間到之前把每份訂單放到正確的托盤上。"],
+    find: [MANUAL.intro.number("ORDER NUMBER", "訂單號碼"), ["You need a <b>clock or watch with seconds</b>.", "你需要一個<b>有秒針的鐘或手錶</b>。"]],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push({
     id: "lunchRush", name: "🍔 Lunch Rush", type: "lunchRush", difficulty: "A2",
-    Component: LunchRushModule, Manual: LunchRushManual,
+    vocab: VOCAB, uses: ["number"], intro: INTRO, Component: LunchRushModule, Manual: LunchRushManual,
     _test: { makeGame, need, ticketText },
   });
 })();

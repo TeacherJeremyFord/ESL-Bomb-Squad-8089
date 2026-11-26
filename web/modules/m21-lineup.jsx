@@ -106,7 +106,7 @@
   const Swatch = ({ c }) => <span className="lu-sw" style={{ background: c }} />;
   const Manual = () => (<div className="lu-manual">
     <p>The bomb shows a <strong>lineup</strong>: six people. One of them is the person with the codename.</p>
-    <p><strong>Ask:</strong> "What is the codename?" Find it in the table. Tell the Defuser about that person:</p>
+    <p><strong>Ask:</strong> "What is the codename?" Find it in the table. Tell the Defuser about that person:</p><MANUAL.Ask>「代號是什麼？」</MANUAL.Ask>
     <p className="lu-eg">"FOX is tall. FOX has light hair. It is long. FOX is fat. FOX has blue eyes."</p>
     <p>The Defuser presses the person, then <strong>ARREST</strong>. Use <strong>all five</strong> things! Two or three things are not enough.</p>
     <table className="manual-table lu-table"><thead><tr><th>CODENAME</th>{TRAITS.map((t) => <th key={t.col}>{t.col}</th>)}</tr></thead>
@@ -145,6 +145,15 @@
   document.head.appendChild(css);
 
   const _test = Object.assign(TEST, { TRAITS, AGENTS, SHAPES, makeRound, fits, value });
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = ["tall", "short", "fat", "thin", "hair", "eye", "blue", "brown", "black", "white", ["light", "淺色的"], ["dark", "深色的"], ["long", "長的"], ["codename", "代號"], ["arrest", "逮捕"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["A <b>CODENAME</b>, <b>six people</b> in front of a height wall, and an ARREST button.", "一個<b>代號</b>（CODENAME）、站在身高牆前面的<b>六個人</b>，還有 ARREST 按鈕。"],
+    play: ["Find the codename in your table. Describe the person: tall or short, the hair, fat or thin, the eyes. The Defuser presses the person, then ARREST.",
+      "在你的表格裡找到代號。描述那個人：高或矮、頭髮、胖或瘦、眼睛。拆彈員按那個人，然後按 ARREST。"],
+    find: [MANUAL.intro.onModule],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push(
-    { id: "lineup", name: "🕵️ Lineup", type: "lineup", difficulty: "A1", puzzle: 2, Component, Manual, _test });
+    { id: "lineup", name: "🕵️ Lineup", type: "lineup", difficulty: "A1", vocab: VOCAB, uses: [], intro: INTRO, puzzle: 2, Component, Manual, _test });
 })();

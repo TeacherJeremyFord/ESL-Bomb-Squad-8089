@@ -3,34 +3,49 @@
  * top to bottom, and press CHECK. Right: defused. Wrong: STRIKE, and every card goes back, shuffled again.
  * Drag a card to a slot (a full slot swaps), drag it back to the tray to take it out, or tap a card and
  * then tap a slot. Words only, no pictures: the word is the clue.
- * The Defuser does this alone. The manual says so and does not give the answer.
+ * SOLO PUZZLE: the Defuser can do this alone. The manual says so and does not give the answer.
+ *
+ * The engine is shared: `window.ORDER_MODULE(cfg)` builds a module like this one from another word list
+ * (M22 Week Order uses it). cfg = { id, name, title, words, difficulty, puzzle, Manual, given, vocab, uses, intro }.
+ * `given` (default 0): how many words at the top come already placed and LOCKED (Week Order: MONDAY).
  */
 (() => {
   const { useState, useRef, useEffect } = React;
-  const TEST = {};
-  const DAY = ["MORNING", "NOON", "AFTERNOON", "EVENING", "NIGHT", "MIDNIGHT"];
   const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-  // never deal the cards already in the right order
-  const deal = () => { let d; do d = shuffle(DAY); while (d.every((w, i) => w === DAY[i])); return d; };
-  const isRight = (slots) => slots.every((w, i) => w === DAY[i]);
 
   const chime = (ok) => { try { if (window.SFX && window.SFX.isMuted()) return; const a = new (window.AudioContext || window.webkitAudioContext)();
     (ok ? [660, 880, 1320] : [180]).forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; o.type = ok ? "sine" : "square";
       o.connect(g); g.connect(a.destination); g.gain.value = 0.06; o.start(a.currentTime + i * 0.1); o.stop(a.currentTime + i * 0.1 + 0.18); }); } catch (e) {} };
 
+  const make = (cfg) => {
+  const TEST = {};
+  const WORDS = cfg.words;
+  const lock = cfg.given || 0;
+  // a round: the answer (top to bottom) and the cards in the tray; the first `lock` words are already placed
+  const round = () => {
+    const answer = WORDS, loose = WORDS.slice(lock);
+    let d; do d = shuffle(loose); while (d.every((w, i) => w === loose[i])); // never deal the cards already in order
+    return { answer, tray: d };
+  };
+  const isRight = (slots, answer) => slots.every((w, i) => w === answer[i]);
+
   const Component = ({ onSuccess, onStrike }) => {
-    const [tray, setTray] = useState(deal);                 // cards not placed, in tray order
-    const [slots, setSlots] = useState(() => DAY.map(() => null));
+    const [rd, setRd] = useState(round);
+    const answer = rd.answer, tray = rd.tray;               // tray: cards not placed, in tray order
+    const setTray = (t) => setRd((r) => ({ ...r, tray: t }));
+    const empty = () => answer.map((w, i) => (i < lock ? w : null)); // the locked card stays in slot 1
+    const [slots, setSlots] = useState(empty);
     const [held, setHeld] = useState(null);                 // tapped card (tap mode)
     const [drag, setDrag] = useState(null);                 // { word, x, y } while dragging
     const [phase, setPhase] = useState("play");             // play | shake | won
     const start = useRef(null), timer = useRef(null);
     useEffect(() => () => clearTimeout(timer.current), []);
-    Object.assign(TEST, { tray, slots, held, phase });
+    Object.assign(TEST, { tray, slots, held, phase, answer });
     const busy = phase !== "play";
 
     // Put `word` into slot `i` (or back in the tray when i is null). A full slot gives its card to where `word` came from.
     const move = (word, i) => {
+      if (i != null && i < lock) return;                      // the locked card never moves
       const from = slots.indexOf(word);
       const s = [...slots]; let t = tray.filter((w) => w !== word);
       if (i == null) { if (from < 0) return; s[from] = null; t = [...t, word]; }
@@ -43,7 +58,7 @@
     };
 
     const down = (e, word) => {
-      if (busy) return;
+      if (busy || slots.indexOf(word) < lock && slots.includes(word)) return;
       start.current = { word, x: e.clientX, y: e.clientY, moved: false };
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
     };
@@ -56,7 +71,7 @@
       const s = start.current; start.current = null; setDrag(null);
       if (!s || busy) return;
       if (!s.moved) { // a tap
-        if (held && held !== s.word && slots.includes(s.word)) { move(held, slots.indexOf(s.word)); return; } // tap a placed card: swap
+        if (held && held !== s.word && slots.indexOf(s.word) >= lock) { move(held, slots.indexOf(s.word)); return; } // tap a placed card: swap
         setHeld(held === s.word ? null : s.word); return;
       }
       const el = document.elementFromPoint(e.clientX, e.clientY);
@@ -68,19 +83,20 @@
 
     const check = () => {
       if (busy || slots.includes(null)) return;
-      if (isRight(slots)) { chime(true); setPhase("won"); onSuccess(); return; }
+      if (isRight(slots, answer)) { chime(true); setPhase("won"); onSuccess(); return; }
       chime(false); onStrike(); setPhase("shake");
-      timer.current = setTimeout(() => { setSlots(DAY.map(() => null)); setTray(deal()); setHeld(null); setPhase("play"); }, 900);
+      timer.current = setTimeout(() => { const r = round(); setRd(r); setSlots(r.answer.map((w, i) => (i < lock ? w : null))); setHeld(null); setPhase("play"); }, 900);
     };
 
-    const card = (word) => (
+    const card = (word) => (slots.indexOf(word) >= 0 && slots.indexOf(word) < lock
+      ? <div key={word} className="do-card do-locked">🔒 {word}</div> :
       <div key={word} className={`do-card ${held === word ? "held" : ""} ${drag && drag.word === word ? "ghosted" : ""}`}
         onPointerDown={(e) => down(e, word)} onPointerMove={over} onPointerUp={up} onPointerCancel={() => { start.current = null; setDrag(null); }}>
         {word}</div>);
 
-    return (<div className="module-content do"><h3>🌅 DAY ORDER</h3>
+    return (<div className="module-content do"><h3>{cfg.title}</h3>
       <p className="do-hint">FIRST ⬇ LAST</p>
-      <div className={`do-board do-${phase}`}>
+      <div className={`do-board do-${phase} do-${answer.length}`}>
         <div className="do-slots">
           {slots.map((w, i) => (
             <div key={i} className={`do-slot ${w ? "full" : ""}`} data-do-slot={i} onClick={() => !w && tapSlot(i)}>
@@ -99,8 +115,15 @@
     </div>);
   };
 
+  const _test = Object.assign(TEST, { WORDS, round, isRight, lock });
+  return { id: cfg.id, name: cfg.name, type: cfg.id, difficulty: cfg.difficulty, puzzle: cfg.puzzle, solo: true, vocab: cfg.vocab, uses: cfg.uses || [], intro: cfg.intro, Component, Manual: cfg.Manual, _test };
+  };
+  window.ORDER_MODULE = make;
+
   const Manual = () => (<div className="do-manual">
-    <p>The Defuser does this one. <strong>No help from the manual!</strong></p>
+    <p className="do-solo">🎯 SOLO PUZZLE</p>
+    <p>The Defuser can do this one alone. <strong>No answer in the manual!</strong> You can still help: ask "What's next?"</p>
+    <MANUAL.Ask>「下一個是什麼？」</MANUAL.Ask>
     <p>There are six cards: parts of the day. Put them in order, first to last. Then press CHECK.</p>
     <p>Wrong: <strong>STRIKE!</strong> The cards go back. Try again.</p>
   </div>);
@@ -128,10 +151,20 @@
       font-family:'Orbitron',sans-serif;font-size:1.3rem;font-weight:900;border-radius:6px;}
     .do-flash.do-good{background:rgba(20,140,60,0.5);}
     .do-check{width:100%;margin-top:8px;min-height:48px;}
+    .do-card.do-locked{background:#c9c2ae;box-shadow:none;cursor:default;color:#3a3244;}
+    .do-board.do-7 .do-slot{min-height:40px;}.do-board.do-7 .do-empty,.do-board.do-7 .do-card{min-height:36px;}.do-board.do-7 .do-tray .do-card{height:36px;}.do-board.do-7 .do-card{font-size:0.62rem;letter-spacing:0;padding:0 2px;}
+    .do-solo{font-family:'Orbitron',sans-serif;font-weight:900;color:#ffcc00;margin-bottom:4px;}
   `;
   document.head.appendChild(css);
 
-  const _test = Object.assign(TEST, { DAY, deal, isRight });
-  (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push(
-    { id: "dayOrder", name: "🌅 Day Order", type: "dayOrder", difficulty: "A1", puzzle: 1, Component, Manual, _test });
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = [["morning", "早上"], ["noon", "中午"], ["afternoon", "下午"], ["evening", "傍晚"], "night", ["midnight", "午夜"], ["first", "第一"], ["last", "最後"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["<b>Six word cards</b>: parts of the day. Six slots, 1 to 6, and a CHECK button.", "<b>六張字卡</b>：一天的時段。六個位置（1 到 6）和 CHECK 按鈕。"],
+    play: ["The Defuser puts the cards in order, first to last, and presses CHECK.", "拆彈員把卡片從最早排到最晚，然後按 CHECK。"],
+    find: [MANUAL.intro.solo],
+  };
+  (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push(make({ id: "dayOrder", name: "🌅 Day Order", title: "🌅 DAY ORDER",
+    words: ["MORNING", "NOON", "AFTERNOON", "EVENING", "NIGHT", "MIDNIGHT"], difficulty: "A1", vocab: VOCAB, uses: [], intro: INTRO, puzzle: 1, Manual }));
 })();

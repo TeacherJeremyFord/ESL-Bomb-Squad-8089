@@ -133,7 +133,7 @@
     const [p, setP] = useState(0);
     const print = React.useContext(MANUAL.Print);
     return (<div>
-      <p><strong>Ask:</strong> "What is the last number of the serial?" Then find the page.</p>
+      <p><strong>Ask:</strong> "What is the last number of the serial?" Then find the page.</p><MANUAL.Ask>「序號的最後一個數字是多少？」</MANUAL.Ask>
       <div className="lr-rules">
         <p>Next to = right by it, on the left or the right, in the same place.</p>
         <p>If a thing is not in the rules, it can be in any place. Do not move it.</p>
@@ -163,9 +163,19 @@
   `;
   document.head.appendChild(css);
 
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = ["book", "marker", "eraser", "chair", "desk", "pen", "computer", "table", "bookbag", "key", "box", "bag", "cup", "in", "on", "under", "next to", "by", "color", "red", "blue", "yellow", "white", "pink", "purple"];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["A <b>desk with six things</b>: in, on, under or next to other things. A CHECK button.",
+      "一張<b>書桌，上面有六樣東西</b>：在別的東西裡面、上面、下面或旁邊。還有 CHECK 按鈕。"],
+    play: ["Your page has rules like \"The pen is in the box.\" The Defuser taps a thing, then taps where it goes. When all the rules are true, press CHECK.",
+      "你的那一頁有規則，像是「The pen is in the box.」。拆彈員點一樣東西，再點它要放的地方。全部規則都對了，就按 CHECK。"],
+    find: [MANUAL.intro.serial("the last number (it tells you the page)", "最後一個數字（決定看哪一頁）")],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push({
     id: "messyDesk", name: "🗂 Messy Desk", type: "messyDesk", difficulty: "A2",
-    Component: MessyDeskModule, Manual: MessyDeskManual,
+    vocab: VOCAB, uses: ["serial"], intro: INTRO, Component: MessyDeskModule, Manual: MessyDeskManual,
     _test: Object.assign(TEST, { PAGES, holds, failing, locate, remove, clone, makeDesk, text, START_ROWS, ROWS, INSIDE }),
   });
 })();

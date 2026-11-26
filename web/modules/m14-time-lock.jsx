@@ -155,13 +155,13 @@
   const Row = ({ c, children }) => <tr><td style={{ textAlign: "left" }}><Swatch c={c} />{c}</td><td style={{ textAlign: "left" }}>{children}</td></tr>;
   const Table = ({ head, rows }) => (<table className="manual-table"><thead><tr><th>{head[0]}</th><th>{head[1]}</th></tr></thead><tbody>{rows}</tbody></table>);
   const Clock1One = () => (<>
-    <p><strong>Ask:</strong> "What time is it? What color is the clock?"</p>
+    <p><strong>Ask:</strong> "What time is it? What color is the clock?"</p><MANUAL.Ask>「現在幾點？時鐘是什麼顏色？」</MANUAL.Ask>
     <Table head={["Color of the clock", "Set it…"]} rows={Object.keys(CASE).map((c) => <Row key={c} c={c}>{HOURS_TEXT[CASE[c]]} <strong>after</strong></Row>)} />
     <p className="tl-eg">It is 4:50. The clock is blue: two hours after. Set it to <strong>6:50</strong>.</p>
   </>);
   const Clock1 = () => (<>
     <h4>Clock 1: the digital clock</h4>
-    <p><strong>Ask:</strong> "What time is it? What color is the clock? What color are the numbers? How many batteries are there?"</p>
+    <p><strong>Ask:</strong> "What time is it? What color is the clock? What color are the numbers? How many batteries are there?"</p><MANUAL.Ask>「現在幾點？時鐘是什麼顏色？數字是什麼顏色？有幾顆電池？」</MANUAL.Ask>
     <Table head={["Color of the clock", "Hours"]} rows={Object.keys(CASE).map((c) => <Row key={c} c={c}>{HOURS_TEXT[CASE[c]]}</Row>)} />
     <Table head={["Color of the numbers", "Minutes"]} rows={Object.keys(DIGITS).map((c) => <Row key={c} c={c}>{MINS_TEXT[DIGITS[c]]}</Row>)} />
     <Table head={["Batteries", ""]} rows={<>
@@ -171,7 +171,7 @@
   </>);
   const Clock2 = () => (<>
     <h4>Clock 2: the first round clock</h4>
-    <p><strong>Ask:</strong> "What color is the frame? What color are the hands? What color are the numbers?"</p>
+    <p><strong>Ask:</strong> "What color is the frame? What color are the hands? What color are the numbers?"</p><MANUAL.Ask>「外框是什麼顏色？指針是什麼顏色？數字是什麼顏色？」</MANUAL.Ask>
     <Table head={["Color of the frame", "Hour"]} rows={Object.keys(FRAME).map((c) => <Row key={c} c={c}>{HOUR_WORD[FRAME[c]]}</Row>)} />
     <Table head={["Color of the hands", "Minutes"]} rows={Object.keys(HANDS).map((c) => <Row key={c} c={c}>{MIN_WORD[HANDS[c]]}</Row>)} />
     <Table head={["Color of the numbers", ""]} rows={Object.keys(NUMS).map((c) => <Row key={c} c={c}><strong>{NUMS[c]}</strong></Row>)} />
@@ -228,9 +228,26 @@
   document.head.appendChild(css);
 
   const _test = Object.assign(TEST, { makeRound, clock1Target, clock1Simple, clock2Target, clock3Target, addMin, CASE, DIGITS, FRAME, HANDS, NUMS, same });
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB_ONE = ["time", ["hour", "小時"], ["after", "之後"], "red", "blue", "green", "purple", ["clock", "時鐘"]];
+  const VOCAB = ["time", ["hour", "小時"], ["after", "之後"], "red", "blue", "green", "purple", ["clock", "時鐘"], ["minute", "分鐘"], ["before", "之前"], "white", "yellow", "pink", ["orange", "橘色"], "black", ["battery", "電池"], ["frame", "外框"], ["hands", "（時鐘的）指針"], ["past", "過（幾點幾分）"], ["to", "差（幾分到幾點）"], ["half", "半"], ["quarter", "十五分鐘"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = (n) => ({
+    see: n === 1
+      ? ["A <b>colored digital clock</b>, HOUR ◀ ▶ and MINUTE ◀ ▶ buttons, and a SET button.",
+         "一個<b>有顏色的電子鐘</b>、HOUR ◀ ▶ 和 MINUTE ◀ ▶ 按鈕，還有 SET 按鈕。"]
+      : [`${n === 2 ? "Two" : "Three"} <b>clocks</b>, one after the other: a digital clock, then ${n === 2 ? "a round clock" : "two round clocks"}. HOUR and MINUTE buttons, and SET.`,
+         `${n === 2 ? "兩" : "三"}個<b>時鐘</b>，一個接一個：先是電子鐘，然後是${n === 2 ? "一個" : "兩個"}圓形時鐘。有 HOUR、MINUTE 按鈕和 SET。`],
+    play: n === 3
+      ? ["For each clock, the Defuser says the time and the colors. You work out the new time. The Defuser sets it and presses SET. Clock 3 needs clocks 1 and 2, so write them down!",
+         "每一個時鐘，拆彈員說出時間和顏色。你算出新的時間。拆彈員調好，按 SET。第 3 個時鐘要用到第 1、2 個，所以要寫下來！"]
+      : ["The Defuser says the time and the colors. You work out the new time. The Defuser sets it and presses SET.",
+         "拆彈員說出時間和顏色。你算出新的時間。拆彈員調好，按 SET。"],
+    find: n === 1 ? [MANUAL.intro.onModule] : [MANUAL.intro.batteries(" (clock 1)", "（第 1 個時鐘）"), ...(n === 3 ? [MANUAL.intro.paper] : [])],
+  });
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push(
-    { id: "timeLockOne", name: "⏰ Time Lock: One Clock", type: "timeLockOne", difficulty: "A1", puzzle: 1, Component: makeModule("one"), Manual: MANUALS.one, _test },
-    { id: "timeLockTwo", name: "⏰ Time Lock: Two Clocks", type: "timeLockTwo", difficulty: "A1", puzzle: 3, Component: makeModule("two"), Manual: MANUALS.two, _test },
-    { id: "timeLock", name: "⏰ Time Lock", type: "timeLock", difficulty: "A1", puzzle: 4, Component: makeModule("full"), Manual: MANUALS.full, _test },
+    { id: "timeLockOne", name: "⏰ Time Lock: One Clock", type: "timeLockOne", difficulty: "A1", vocab: VOCAB_ONE, uses: [], intro: INTRO(1), puzzle: 1, Component: makeModule("one"), Manual: MANUALS.one, _test },
+    { id: "timeLockTwo", name: "⏰ Time Lock: Two Clocks", type: "timeLockTwo", difficulty: "A1", vocab: VOCAB, uses: ["batteries"], intro: INTRO(2), puzzle: 3, Component: makeModule("two"), Manual: MANUALS.two, _test },
+    { id: "timeLock", name: "⏰ Time Lock", type: "timeLock", difficulty: "A1", vocab: VOCAB, uses: ["batteries"], intro: INTRO(3), puzzle: 4, Component: makeModule("full"), Manual: MANUALS.full, _test },
   );
 })();

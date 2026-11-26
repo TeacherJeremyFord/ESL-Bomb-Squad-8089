@@ -110,9 +110,9 @@
   /* --- Expert --- */
   const AnimalRaceManual = () => {
     if (React.useContext(MANUAL.Print)) return (<div>
-      <p><strong>Ask:</strong> "What is the race number?" Find the entry list below.</p>
+      <p><strong>Ask:</strong> "What is the race number?" Find the entry list below.</p><MANUAL.Ask>「比賽號碼是多少？」</MANUAL.Ask>
       <div className="lr-rules">
-        <p>1. Ask: "What is the race? What is the team?"</p>
+        <p>1. Ask: "What is the race? What is the team?"</p><MANUAL.Ask>「是哪一場比賽？是哪一隊？」</MANUAL.Ask>
         <p>2. Find the animal. Tell the Defuser: "The tiger! Zoo team!"</p>
         <p>3. Press GO when that animal is in the gate.</p>
         <p>4. If the NOT light is on, the first animal can <strong>not</strong> race. Press GO for the <strong>other</strong> animal.</p>
@@ -125,12 +125,12 @@
     const [entry, setEntry] = useState(""), [entries, setEntries] = useState(null);
     const show = () => { const n = parseInt(entry, 10); if (n >= 1000 && n <= 9999) setEntries(makeEntries(n)); };
     return (<div>
-      <p><strong>Ask:</strong> "What is the race number?" Write it here and press SHOW.</p>
+      <p><strong>Ask:</strong> "What is the race number?" Write it here and press SHOW.</p><MANUAL.Ask>「比賽號碼是多少？」</MANUAL.Ask>
       <div className="lr-start"><input inputMode="numeric" maxLength={4} value={entry} onChange={(e) => setEntry(e.target.value.replace(/\D/g, ""))} placeholder="0000" /><button onClick={show}>SHOW</button></div>
       {entries && <table className="manual-table rd-table"><thead><tr><th>Race</th><th>Zoo team</th><th>Farm team</th></tr></thead>
         <tbody>{RACES.map((r) => <tr key={r}><th>{r}</th>{TEAMS.map((t) => { const e = entries[r + "|" + t]; return <td key={t}>{e.animal} (other: {e.other})</td>; })}</tr>)}</tbody></table>}
       <div className="lr-rules">
-        <p>1. Ask: "What is the race? What is the team?"</p>
+        <p>1. Ask: "What is the race? What is the team?"</p><MANUAL.Ask>「是哪一場比賽？是哪一隊？」</MANUAL.Ask>
         <p>2. Find the animal. Tell the Defuser: "The tiger! Zoo team!"</p>
         <p>3. Press GO when that animal is in the gate.</p>
         <p>4. If the NOT light is on, the first animal can <strong>not</strong> race. Press GO for the <strong>other</strong> animal.</p>
@@ -160,9 +160,19 @@
   `;
   document.head.appendChild(css);
 
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = ["turtle", "dog", "cat", "monkey", "rabbit", "frog", "bird", "fish", "lion", "bear", "tiger", "pig", "cow", "horse", "swim", "run", "jump", "jog", "fly", "walk", "can", "not", "zoo", "farm", "other", ["race", "比賽"], ["team", "隊伍"], ["gate", "閘門"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["<b>Animals walking through a gate</b>, the race and the team, a NOT light and a GO button.",
+      "<b>動物一隻一隻走過閘門</b>、比賽和隊伍、一個 NOT 燈和 GO 按鈕。"],
+    play: ["Each race, the Defuser says the race and the team. You find the animal. The Defuser presses GO when that animal is in the gate.",
+      "每一場比賽，拆彈員說出比賽和隊伍。你找出是哪隻動物。那隻動物走進閘門時，拆彈員按 GO。"],
+    find: [MANUAL.intro.number("RACE NUMBER", "比賽號碼")],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push({
     id: "animalRace", name: "🏁 Animal Race Day", type: "animalRace", difficulty: "B1",
-    Component: AnimalRaceModule, Manual: AnimalRaceManual,
+    vocab: VOCAB, uses: ["number"], intro: INTRO, Component: AnimalRaceModule, Manual: AnimalRaceManual,
     _test: Object.assign(TEST, { makeEntries, makeParade, target, NATURAL, GATE_MS }),
   });
 })();

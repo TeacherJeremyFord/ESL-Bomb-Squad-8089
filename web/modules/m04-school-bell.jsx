@@ -92,7 +92,7 @@
 
   /* --- Expert --- */
   const SchoolBellManual = () => (<div>
-    <p><strong>Ask:</strong> "What day is it today?" Then ask: "What time is it?" The Defuser has the clock. You do not!</p>
+    <p><strong>Ask:</strong> "What day is it today?" Then ask: "What time is it?" The Defuser has the clock. You do not!</p><MANUAL.Ask>「今天星期幾？」然後問：「現在幾點？」</MANUAL.Ask>
     <p>Ring the bell <strong>at</strong> that time, not before. A "—" means no bell. Do not ring!</p>
     <p>Friday night has no homework. It is the end of the week!</p>
     <div className="sb-tablewrap"><table className="manual-table sb-table">
@@ -121,9 +121,19 @@
   `;
   document.head.appendChild(css);
 
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "today", "week", "day", "time", "science", "math", "PE", "music", "art", "Chinese", "English", "school", "get up", "go to school", "go home", "do one's homework", "go to bed", "study", "at", "what", ["bell", "鈴"], ["ring", "按鈴"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["The <b>day</b>, a <b>clock that runs fast</b> (one hour = 5 seconds) and <b>bells</b> for school things.",
+      "<b>星期幾</b>、一個<b>跑很快的時鐘</b>（一小時 = 5 秒），還有學校活動的<b>鈴</b>。"],
+    play: ["The Defuser says the day and reads the time out loud, again and again. You read the timetable. The Defuser rings the right bell at the right time.",
+      "拆彈員說出星期幾，並一直大聲唸出時間。你看課表。拆彈員在對的時間按對的鈴。"],
+    find: [["Only the Defuser can see the clock. Listen!", "只有拆彈員看得到時鐘。仔細聽！"]],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push({
     id: "schoolBell", name: "🔔 School Bell", type: "schoolBell", difficulty: "A2",
-    Component: SchoolBellModule, Manual: SchoolBellManual,
+    vocab: VOCAB, uses: [], intro: INTRO, Component: SchoolBellModule, Manual: SchoolBellManual,
     _test: Object.assign(TEST, { BELLS, HOURS, SEC_PER_HOUR }),
   });
 })();

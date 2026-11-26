@@ -165,8 +165,8 @@
 
   // one manual for both versions, so the paper manual prints the planners once
   const Rules = () => (<>
-    <p><strong>Ask:</strong> "Whose week is it? What day is it?" Find the week, then find the day.</p>
-    <p>The Defuser has six things to do. Ask: "What are they?" Find them on that day. Tell the Defuser: morning, noon, afternoon, evening, night or midnight.</p>
+    <p><strong>Ask:</strong> "Whose week is it? What day is it?" Find the week, then find the day.</p><MANUAL.Ask>「這是誰的一週？今天星期幾？」</MANUAL.Ask>
+    <p>The Defuser has six things to do. Ask: "What are they?" Find them on that day. Tell the Defuser: morning, noon, afternoon, evening, night or midnight.</p><MANUAL.Ask>「它們是什麼？」</MANUAL.Ask>
     <table className="manual-table bw-key"><tbody>
       <tr><td>5 AM – 11 AM</td><td><strong>morning</strong></td></tr>
       <tr><td>12 PM</td><td><strong>noon</strong></td></tr>
@@ -245,8 +245,25 @@
   // shared with M19 Meet Up (same planners, same paper)
   window.BUSY_WEEK = { PLAN, PEOPLE, DAYS, PARTS, HOURS, FILLER, isCard, hourText, Planner, Planners, IDS: ["busyWeek", "busyWeekWhen"] };
   const _test = Object.assign(TEST, { WEEKS, PLAN, PARTS, HOURS, FILLER, DAYS, candidates, makeRound, setup, isCard });
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = [["morning", "早上"], ["noon", "中午"], ["afternoon", "下午"], ["evening", "傍晚"], "night", ["midnight", "午夜"], "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "grandpa", "mom", "sister", "week", "day", ["whose", "誰的"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["<b>Whose week</b> it is, the <b>day</b>, six slots (MORNING … MIDNIGHT) and six <b>event cards</b>.",
+      "這是<b>誰的一週</b>、<b>星期幾</b>、六個位置（MORNING … MIDNIGHT）和六張<b>活動卡</b>。"],
+    play: ["You have the week planners. Find the person's week and the day. The Defuser drags each event into its part of the day and presses CHECK.",
+      "你有每週計畫表。找出那個人的那一週和那一天。拆彈員把每個活動拖到正確的時段，然後按 CHECK。"],
+    find: [MANUAL.intro.onModule],
+  };
+  const INTRO_WHEN = {
+    see: ["<b>Whose week</b> it is, the <b>day</b>, six <b>events</b>, and six part-of-the-day cards (MORNING … MIDNIGHT).",
+      "這是<b>誰的一週</b>、<b>星期幾</b>、六個<b>活動</b>，還有六張時段卡（MORNING … MIDNIGHT）。"],
+    play: ["Find the person's week and the day. Say when each event is. The Defuser drags a part of the day next to each event and presses CHECK.",
+      "找出那個人的那一週和那一天。說出每個活動在什麼時段。拆彈員把時段卡拖到每個活動旁邊，然後按 CHECK。"],
+    find: [MANUAL.intro.onModule],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push(
-    { id: "busyWeek", name: "📅 Busy Week", type: "busyWeek", difficulty: "A2", puzzle: 3, Component: makeModule("events"), Manual, _test },
-    { id: "busyWeekWhen", name: "📅 Busy Week: When?", type: "busyWeekWhen", difficulty: "A2", puzzle: 3, Component: makeModule("parts"), Manual, _test },
+    { id: "busyWeek", name: "📅 Busy Week", type: "busyWeek", difficulty: "A2", vocab: VOCAB, uses: [], intro: INTRO, puzzle: 3, Component: makeModule("events"), Manual, _test },
+    { id: "busyWeekWhen", name: "📅 Busy Week: When?", type: "busyWeekWhen", difficulty: "A2", vocab: VOCAB, uses: [], intro: INTRO_WHEN, puzzle: 3, Component: makeModule("parts"), Manual, _test },
   );
 })();

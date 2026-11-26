@@ -86,7 +86,7 @@
 
   /* --- Expert --- */
   const Rules = () => (<>
-    <p><strong>Ask:</strong> "Who do you meet? What day is it?" Find the week, then find the day.</p>
+    <p><strong>Ask:</strong> "Who do you meet? What day is it?" Find the week, then find the day.</p><MANUAL.Ask>「你要跟誰見面？今天星期幾？」</MANUAL.Ask>
     <p>The Defuser has a plan for the day: six times and six things to do. Read the planner together.
       <strong> One</strong> is the same thing at the same time. That is when you meet!</p>
     <p className="mu-eg">The Defuser has "3 PM COFFEE" and Mom has COFFEE at 3 PM: meet in the <strong>afternoon</strong>!<br />
@@ -133,6 +133,16 @@
   document.head.appendChild(css);
 
   const _test = Object.assign(TEST, { makeRound, matches, covering, ALL_CARDS });
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = [["meet", "見面"], "time", ["morning", "早上"], ["noon", "中午"], ["afternoon", "下午"], ["evening", "傍晚"], "night", ["midnight", "午夜"], "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "grandpa", "mom", "sister", ["same", "相同的"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["<b>Who you meet</b>, the <b>day</b>, and YOUR DAY: six times with things to do. Buttons for the parts of the day.",
+      "<b>你要跟誰見面</b>、<b>星期幾</b>，還有 YOUR DAY：六個時間和要做的事。還有時段的按鈕。"],
+    play: ["You have the person's week planner. Find the one thing that is at the same time in both. The Defuser presses that part of the day.",
+      "你有那個人的每週計畫表。找出兩邊同一個時間做同一件事的那一個。拆彈員按那個時段。"],
+    find: [["The week planners are in this section (on paper: in the 📅 Busy Week section).", "每週計畫表在這個段落（紙本手冊：在 📅 Busy Week 段落）。"]],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push(
-    { id: "meetUp", name: "📞 Meet Up", type: "meetUp", difficulty: "A2", puzzle: 3, Component, Manual, _test });
+    { id: "meetUp", name: "📞 Meet Up", type: "meetUp", difficulty: "A2", vocab: VOCAB, uses: [], intro: INTRO, puzzle: 3, Component, Manual, _test });
 })();

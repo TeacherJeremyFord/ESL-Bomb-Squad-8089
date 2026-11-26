@@ -1,6 +1,6 @@
 (async () => { try {
   const T = EXTRA_MODULES.find(m => m.id === "dayOrder")._test, sleep = (ms) => new Promise(r => setTimeout(r, ms)), errs = [];
-  for (let i = 0; i < 5000; i++) { const d = T.deal(); if (d.length !== 6 || new Set(d).size !== 6 || T.isRight(d)) errs.push("deal"); }
+  for (let i = 0; i < 5000; i++) { const d = T.round().tray; if (d.length !== 6 || new Set(d).size !== 6 || T.isRight(d, T.WORDS)) errs.push("deal"); }
   HLOG(`5000 deals: ${errs.length} errors`);
   await sleep(300);
   const D = document.getElementById("d");
@@ -15,7 +15,7 @@
 
   HLOG(`title "${D.querySelector("h3").textContent}", slots ${D.querySelectorAll(".do-slot").length}, tray ${T.tray.length}, CHECK disabled ${D.querySelector(".do-check").disabled}`);
   // wrong: reverse order, by tapping
-  for (let i = 0; i < 6; i++) { await tap(T.DAY[5 - i]); await tapSlot(i); }
+  for (let i = 0; i < 6; i++) { await tap(T.WORDS[5 - i]); await tapSlot(i); }
   HLOG(`placed by tap: ${T.slots.join(",")}`); await check(); await sleep(1100);
   HLOG(`wrong CHECK: strikes ${STRIKES}, slots empty ${T.slots.every(s => !s)}, tray ${T.tray.length}`);
   // drag: MORNING to slot 2, then NOON onto slot 2 (swap: MORNING goes back to the tray), then MORNING to slot 1
@@ -25,7 +25,7 @@
   await drag("MORNING", slot(0)); await drag("NOON", D.querySelector(".do-tray")); HLOG(`drag back to tray: NOON in tray ${T.tray.includes("NOON")}`);
   // tap-swap two placed cards
   await tap("NIGHT"); await tapSlot(1); await tap("NOON"); await tap("NIGHT"); HLOG(`tap swap: slot2 ${T.slots[1]}, NIGHT in tray ${T.tray.includes("NIGHT")}`);
-  for (let i = 2; i < 6; i++) { await tap(T.DAY[i]); await tapSlot(i); }
+  for (let i = 2; i < 6; i++) { await tap(T.WORDS[i]); await tapSlot(i); }
   HLOG(`final: ${T.slots.join(",")}`); await check(); await sleep(100);
   HLOG(`end: won=${WON}, strikes ${STRIKES}`);
   const m = document.getElementById("m").textContent;

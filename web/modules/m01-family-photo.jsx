@@ -153,7 +153,7 @@
     const [tab, setTab] = useState("LIN");
     const print = React.useContext(MANUAL.Print);
     return (<div>
-      <p><strong>Ask:</strong> "What is the name on the photo?"</p>
+      <p><strong>Ask:</strong> "What is the name on the photo?"</p><MANUAL.Ask>「照片上的名字是什麼？」</MANUAL.Ask>
       <p><strong>Rule 1:</strong> One person in the photo is not in this book. He or she is a friend, not family. Press the friend.</p>
       <p><strong>Rule 2:</strong> Then the bomb asks WHO. Press who he or she is in the family.</p>
       {print ? Object.keys(FAMILIES).map((n) => <div key={n} className="fp-page mk-entry"><h4>THE {n} FAMILY</h4>{FAMILIES[n].map((p) => <p key={p.role}>{sentences(p)}</p>)}</div>) : <>
@@ -188,9 +188,18 @@
   `;
   document.head.appendChild(css);
 
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = ["grandfather", "grandmother", "father", "mother", "brother", "sister", "boy", "girl", "baby", "friend", "teacher", "student", "singer", "farmer", "doctor", "nurse", "tall", "short", "big", "small", "old", "new", "thin", "fat", "hair", "who", "not", "he is", "she is", "name", "have/has", ["family", "家庭"], ["photo", "照片"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["A <b>family photo</b> with a family name on it.", "一張<b>全家福照片</b>，上面寫著家庭的名字。"],
+    play: ["One person in the photo is a friend, not family. Find the friend together; the Defuser presses them. Then the bomb asks WHO IS NUMBER…? Say who that person is in the family.",
+      "照片裡有一個人是朋友，不是家人。一起找出那個朋友，拆彈員按他。然後炸彈會問 WHO IS NUMBER…？你說出那個人是家裡的誰。"],
+    find: [["The family name is on the photo. Ask for it first.", "家庭的名字寫在照片上。先問這個。"]],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push({
     id: "familyPhoto", name: "👪 Family Photo", type: "familyPhoto", difficulty: "A2",
-    Component: FamilyPhotoModule, Manual: FamilyPhotoManual,
+    vocab: VOCAB, uses: [], intro: INTRO, Component: FamilyPhotoModule, Manual: FamilyPhotoManual,
     // exposed for tests
     _test: { FAMILIES, makeBoard, matches, sentences },
   });

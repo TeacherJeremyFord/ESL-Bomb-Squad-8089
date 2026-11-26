@@ -99,10 +99,10 @@
 
   /* --- Expert --- */
   const WeatherWardrobeManual = () => (<div>
-    <p><strong>Step 1. Ask:</strong> "What season is it? What is the weather?" (Look at the tree and the sky.)</p>
+    <p><strong>Step 1. Ask:</strong> "What season is it? What is the weather?" (Look at the tree and the sky.)</p><MANUAL.Ask>「現在是什麼季節？天氣怎麼樣？」</MANUAL.Ask>
     <table className="manual-table ww-table"><thead><tr><th></th>{WEATHERS.map((w) => <th key={w}>{w[0].toUpperCase() + w.slice(1)}</th>)}</tr></thead>
       <tbody>{SEASONS.map((s) => (<tr key={s}><th>{s[0].toUpperCase() + s.slice(1)}</th>{WEATHERS.map((w) => <td key={w}>{TABLE[s][w].join(", ")}</td>)}</tr>))}</tbody></table>
-    <p><strong>Step 2. Ask:</strong> "Is it hot or cold?" (Look at the face.)</p>
+    <p><strong>Step 2. Ask:</strong> "Is it hot or cold?" (Look at the face.)</p><MANUAL.Ask>「很熱還是很冷？」</MANUAL.Ask>
     <p>If it is <strong>hot</strong>, open the window and turn on the fan.</p>
     <p>If it is <strong>warm</strong>, open the window. Do not turn on the fan.</p>
     <p>If it is <strong>cool</strong> or <strong>cold</strong>, the window and the fan are off.</p>
@@ -138,9 +138,19 @@
   `;
   document.head.appendChild(css);
 
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = ["hot", "cold", "warm", "cool", "rainy", "sunny", "cloudy", "windy", "spring", "summer", "fall", "winter", "day", "jacket", "coat", "shirt", "T-shirt", "jeans", "dress", "shorts", "skirt", "pants", "shoes", "socks", "fan", "window", ["season", "季節"], ["weather", "天氣"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["A <b>window</b> (a tree and the sky), a <b>face</b> that shows hot or cold, a <b>person to dress</b>, a window and a fan, and a DONE button.",
+      "一扇<b>窗戶</b>（看得到樹和天空）、一張顯示冷或熱的<b>臉</b>、一個<b>要穿衣服的人</b>、窗戶和電風扇，還有 DONE 按鈕。"],
+    play: ["The Defuser says the season, the weather, and hot or cold. You say what to wear and what to do with the window and the fan. Press DONE. Then the weather changes once: do it again.",
+      "拆彈員說出季節、天氣，還有冷或熱。你說要穿什麼、窗戶和電風扇要怎麼弄。按 DONE。然後天氣會變一次：再做一次。"],
+    find: [MANUAL.intro.onModule],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push({
     id: "weatherWardrobe", name: "🧥 Weather Wardrobe", type: "weatherWardrobe", difficulty: "A2",
-    Component: WeatherWardrobeModule, Manual: WeatherWardrobeManual,
+    vocab: VOCAB, uses: [], intro: INTRO, Component: WeatherWardrobeModule, Manual: WeatherWardrobeManual,
     _test: Object.assign(TEST, { TABLE, answer, key, makeSkies }),
   });
 })();

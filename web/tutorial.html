@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html translate="no" class="notranslate" lang="zh-Hant" data-lang="zh">
+<head>
+<meta name="google" content="notranslate">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESL Bomb Squad · 拆彈員教學 · Defuser Tutorial</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<!--
+  Defuser tutorial, in Traditional Chinese (default) or English.
+  Every piece of text comes twice: <span lang="zh-Hant">…</span><span lang="en">…</span>; CSS shows one.
+  Pick the language with ?lang=zh or ?lang=en (so a link can open either one), or with the switch at the top.
+  Keep it in step with the game (index.html) and the Expert manual's "How to Play" section.
+-->
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search).get("lang"), l = q;
+    if (l !== "en" && l !== "zh") { try { l = localStorage.getItem("eslbomb-tutorial-lang"); } catch (e) {} }
+    if (l !== "en" && l !== "zh") l = "zh";
+    document.documentElement.dataset.lang = l;
+    document.documentElement.lang = l === "en" ? "en" : "zh-Hant";
+  })();
+</script>
+<style>
+  :root{--bg:#0a0e17;--panel:#14182a;--line:#2b3150;--text:#e8e8ee;--dim:#9aa0b8;--red:#ff4444;--yellow:#ffcc00;--blue:#4488ff;--green:#4caf50;--cyan:#36e0ff;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html[data-lang="zh"] [lang="en"]:not(html){display:none !important;}
+  html[data-lang="en"] [lang="zh-Hant"]:not(html){display:none !important;}
+  body{background:linear-gradient(160deg,#2d1b4e 0%,#1a1a2e 30%,#0a0e17 70%);background-color:var(--bg);color:var(--text);
+    font-family:'Noto Sans TC','Share Tech Mono',system-ui,sans-serif;line-height:1.65;min-height:100vh;}
+  html[data-lang="en"] body{font-family:'Share Tech Mono','Courier New',monospace;}
+  .wrap{max-width:760px;margin:0 auto;padding:16px 16px 64px;}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5;
+    padding:10px 0;background:rgba(10,14,23,0.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);}
+  .back{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:2px solid #ddd;border-radius:8px;color:#fff;text-decoration:none;font-family:'Share Tech Mono',monospace;background:#0b0b14;}
+  .back:hover{background:#222;}
+  .langs{display:flex;border:2px solid var(--yellow);border-radius:8px;overflow:hidden;}
+  .langs a{padding:6px 14px;color:var(--yellow);text-decoration:none;font-weight:700;font-family:'Noto Sans TC','Share Tech Mono',sans-serif;}
+  .langs a.on{background:var(--yellow);color:#111;}
+  header.hero{text-align:center;padding:28px 0 8px;}
+  .hero .bomb{font-size:3.6rem;}
+  .hero h1{font-family:'Orbitron',sans-serif;color:var(--red);font-size:clamp(1.4rem,5vw,2.2rem);letter-spacing:2px;margin-top:4px;}
+  .hero h1 small{display:block;font-family:'Noto Sans TC',sans-serif;color:var(--text);font-size:0.55em;letter-spacing:4px;margin-top:4px;}
+  .hero p{color:var(--dim);margin-top:8px;}
+  nav.toc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:18px 0 6px;}
+  nav.toc a{font-size:0.85rem;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--dim);text-decoration:none;}
+  nav.toc a:hover{color:var(--text);border-color:var(--dim);}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:18px;scroll-margin-top:70px;}
+  section h2{font-family:'Orbitron','Noto Sans TC',sans-serif;color:var(--yellow);font-size:1.1rem;margin-bottom:10px;display:flex;gap:10px;align-items:baseline;}
+  section h2 .n{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:50%;background:var(--yellow);color:#111;font-size:0.85rem;}
+  section p{margin:6px 0;}
+  ul.list{list-style:none;margin:8px 0;}
+  ul.list li{padding:4px 0 4px 26px;position:relative;}
+  ul.list li::before{content:"▸";position:absolute;left:6px;color:var(--yellow);}
+  .en-word{font-family:'Share Tech Mono',monospace;color:var(--cyan);font-weight:700;white-space:nowrap;}
+  .tip{margin-top:12px;padding:10px 12px;border-left:4px solid var(--cyan);background:rgba(54,224,255,0.07);border-radius:4px;}
+  .warn{border-left-color:var(--red);background:rgba(255,68,68,0.08);}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;}
+  .role{border:2px solid var(--line);border-radius:10px;padding:12px;text-align:center;}
+  .role .ico{font-size:2.4rem;}
+  .role b{display:block;font-family:'Orbitron','Noto Sans TC',sans-serif;margin:4px 0;}
+  .role.d{border-color:var(--red);}.role.d b{color:var(--red);}
+  .role.e{border-color:var(--blue);}.role.e b{color:var(--blue);}
+  .role small{color:var(--dim);display:block;}
+  /* mock of the bomb's top bar, with numbered markers */
+  .mock{background:#1a1a2e;border:1px solid #333;border-radius:8px;padding:14px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
+    box-shadow:0 0 0 4px #3466d6;margin:12px 4px;}
+  .mk{position:relative;}
+  .pin{position:absolute;top:-12px;left:-12px;width:22px;height:22px;border-radius:50%;background:var(--yellow);color:#111;font:700 0.75rem 'Orbitron',sans-serif;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #1a1a2e;}
+  .m-timer{font-family:'Orbitron',sans-serif;font-size:2rem;font-weight:700;color:#00ff00;text-shadow:0 0 15px #00ff00;}
+  .m-serial{font-family:'Share Tech Mono',monospace;color:#888;font-size:0.85rem;line-height:1.4;}
+  .m-serial .t{color:var(--yellow);font-family:'Orbitron',sans-serif;font-size:0.72rem;}
+  .m-serial .v{color:#fff;}
+  .m-serial .c{font-size:0.62rem;}
+  .m-plate{font-size:1.5rem;display:flex;gap:6px;align-items:center;}
+  .m-strikes{font-size:1.3rem;display:flex;gap:4px;align-items:center;}
+  .m-strikes .off{opacity:0.35;}
+  .m-strikes .mute{font-size:1rem;border:1px solid #444;border-radius:6px;padding:0 4px;margin-left:6px;}
+  .legend{counter-reset:k;list-style:none;margin-top:8px;}
+  .legend li{display:flex;gap:10px;padding:5px 0;align-items:flex-start;}
+  .legend li .pin{position:static;flex:none;margin-top:2px;}
+  /* mock modules */
+  .mods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+  .mod{border:2px solid #333;background:#1a1a2e;border-radius:8px;min-height:110px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:0.8rem;gap:4px;}
+  .mod h4{font-family:'Orbitron',sans-serif;color:var(--yellow);font-size:0.7rem;}
+  .mod.ok{border-color:var(--green);background:rgba(76,175,80,0.12);}
+  .mod.ok .badge{color:var(--green);font-family:'Orbitron',sans-serif;font-size:0.65rem;}
+  .mod.lock{border-style:dashed;color:var(--dim);}
+  .mod .big{font-size:1.6rem;}
+  .mod .cap{color:var(--dim);font-size:0.75rem;}
+  .plate{display:inline-block;border:2px solid var(--yellow);border-radius:6px;padding:2px 8px;font-family:'Orbitron',sans-serif;font-size:0.65rem;color:var(--yellow);}
+  .plate b{display:block;font-size:1.1rem;color:#fff;letter-spacing:3px;}
+  .speed{color:#ff8800;font-family:'Orbitron',sans-serif;font-weight:700;}
+  .stars{color:var(--yellow);font-size:1.4rem;letter-spacing:4px;}
+  table.phr{width:100%;border-collapse:collapse;margin-top:8px;font-size:0.95rem;}
+  table.phr td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;}
+  table.phr td:first-child{font-family:'Share Tech Mono',monospace;color:var(--cyan);font-weight:700;}
+  table.phr td:last-child{color:var(--dim);}
+  html[data-lang="en"] table.phr td:last-child{display:none;}
+  .steps{counter-reset:s;list-style:none;margin-top:8px;}
+  .steps li{counter-increment:s;padding:6px 0 6px 38px;position:relative;}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:26px;height:26px;border-radius:6px;background:var(--red);color:#fff;font:700 0.8rem 'Orbitron',sans-serif;display:flex;align-items:center;justify-content:center;}
+  .btnlike{display:inline-block;padding:1px 8px;border:1px solid currentColor;border-radius:4px;font-family:'Orbitron',sans-serif;font-size:0.72rem;white-space:nowrap;}
+  .go{display:block;text-align:center;margin:28px auto 0;max-width:340px;padding:14px;border:2px solid var(--red);color:var(--red);text-decoration:none;font-family:'Orbitron','Noto Sans TC',sans-serif;font-weight:700;letter-spacing:2px;border-radius:6px;}
+  .go:hover{background:var(--red);color:#000;}
+  footer{text-align:center;color:var(--dim);font-size:0.8rem;margin-top:24px;}
+  .mission{border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:16px;background:#0f1322;}
+  .mhead{display:flex;gap:12px;align-items:center;margin-bottom:6px;}
+  .mhead b{font-family:'Orbitron',sans-serif;color:var(--red);letter-spacing:1px;}
+  .mhead small{display:block;color:var(--dim);font-family:'Share Tech Mono',monospace;}
+  .mnum{flex:none;width:40px;height:40px;border-radius:8px;background:var(--red);color:#fff;font:900 1.2rem 'Orbitron',sans-serif;display:flex;align-items:center;justify-content:center;}
+  .mission h3{font-size:0.95rem;color:var(--yellow);margin:14px 0 6px;font-family:'Noto Sans TC','Share Tech Mono',sans-serif;}
+  .manual{background:#f5f0e6;color:#222;border-radius:6px;padding:12px 14px;font-family:'Courier New',monospace;font-size:0.88rem;line-height:1.5;border:1px solid #d8ceb8;}
+  .manual p{margin:3px 0;}
+  .manual .zh{color:#7a5a1e;font-family:'Noto Sans TC',sans-serif;font-size:0.85rem;margin:0 0 7px;}
+  .manual th .zh{display:block;margin:0;font-weight:400;}
+  .manual td .zh{margin:0;}
+  .manual .note{font-style:italic;color:#666;margin-top:8px;}
+  .manual .zh.note{color:#7a5a1e;}
+  .manual .more{color:#888;font-size:0.8rem;margin-top:6px;}
+  .manual table{width:100%;border-collapse:collapse;margin:6px 0;font-size:0.82rem;}
+  .manual th,.manual td{border:1px solid #c9bfa8;padding:4px 6px;text-align:left;vertical-align:top;}
+  .manual th{background:#e8e0d0;}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid #0003;}
+  .talk{border-left:3px solid var(--line);padding-left:12px;}
+  .talk p{margin:5px 0;font-family:'Share Tech Mono',monospace;}
+  .talk b{display:inline-block;min-width:78px;font-family:'Orbitron',sans-serif;font-size:0.65rem;letter-spacing:1px;}
+  .talk .e,.talk .d{display:grid;grid-template-columns:84px 1fr;gap:4px;align-items:baseline;}
+  .talk .e b{color:var(--blue);}.talk .d b{color:var(--red);}
+  .talk .why{margin-top:10px;color:var(--dim);font-family:'Noto Sans TC','Share Tech Mono',sans-serif;font-size:0.9rem;}
+  .wires{background:#1a1a2e;border:1px solid #333;border-radius:8px;padding:14px 18px;display:flex;flex-direction:column;gap:12px;max-width:320px;}
+  .wires i{display:block;height:9px;border-radius:5px;background:var(--c);box-shadow:inset 0 -3px 0 #0004;position:relative;}
+  .wires i::before,.wires i::after{content:"";position:absolute;top:-4px;width:10px;height:17px;background:#777;border-radius:2px;}
+  .wires i::before{left:-12px;}.wires i::after{right:-12px;}
+  .clockmock{display:inline-block;background:#3f6fd8;border-radius:12px;padding:10px;box-shadow:0 4px 0 #244a9c;}
+  .clockmock span{display:block;background:#081018;color:#ff6;font:700 2rem 'Orbitron',sans-serif;padding:4px 18px;border-radius:6px;letter-spacing:2px;}
+  .monmock{display:flex;gap:16px;align-items:center;background:#1a1a2e;border:1px solid #333;border-radius:8px;padding:10px 14px;max-width:360px;}
+  .monmock .mon{font-size:3rem;filter:hue-rotate(250deg) saturate(1.4);}
+  .monmock .btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;}
+  .monmock .btns span{border:1px solid #333;color:#0ff;font-weight:700;text-align:center;padding:4px;font-family:'Share Tech Mono',monospace;background:#12121f;}
+  .pixel-art{image-rendering:pixelated;max-width:100%;height:auto;display:block;}
+  .wires.px{gap:2px;padding:8px;}
+  nav.toc a.hot{border-color:var(--red);color:var(--red);}
+  section a{color:var(--cyan);}
+  @media (max-width:560px){
+    .two{grid-template-columns:1fr;}
+    .mods{grid-template-columns:1fr 1fr;}
+    .mock{justify-content:center;}
+    .m-timer{font-size:1.6rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="index.html">← <span lang="zh-Hant">回到遊戲</span><span lang="en">Back to the game</span></a>
+    <div class="langs" role="group" aria-label="Language 語言">
+      <a href="?lang=zh" data-l="zh">中文</a><a href="?lang=en" data-l="en">English</a>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="bomb">💣</div>
+    <h1>ESL BOMB SQUAD<small lang="zh-Hant">拆彈員教學</small><small lang="en">DEFUSER TUTORIAL</small></h1>
+    <p lang="zh-Hant">你是<b>拆彈員</b>：炸彈在你手上。這一頁告訴你怎麼玩。</p>
+    <p lang="en">You are the <b>Defuser</b>: you have the bomb. This page shows you how to play.</p>
+    <nav class="toc">
+      <a href="#team"><span lang="zh-Hant">兩人一組</span><span lang="en">Two players</span></a>
+      <a href="#start"><span lang="zh-Hant">開始</span><span lang="en">Start</span></a>
+      <a href="#bomb"><span lang="zh-Hant">炸彈</span><span lang="en">The bomb</span></a>
+      <a href="#modules"><span lang="zh-Hant">模組</span><span lang="en">Modules</span></a>
+      <a href="#strikes"><span lang="zh-Hant">失誤</span><span lang="en">Strikes</span></a>
+      <a href="#practice" class="hot"><span lang="zh-Hant">⭐ 新手任務 1–3</span><span lang="en">⭐ Missions 1–3</span></a>
+      <a href="#numbers"><span lang="zh-Hant">號碼</span><span lang="en">Numbers</span></a>
+      <a href="#solo"><span lang="zh-Hant">單人題</span><span lang="en">Solo puzzles</span></a>
+      <a href="#stars"><span lang="zh-Hant">星星</span><span lang="en">Stars</span></a>
+      <a href="#fun"><span lang="zh-Hant">趣味模式</span><span lang="en">Fun mode</span></a>
+      <a href="#english"><span lang="zh-Hant">實用英文</span><span lang="en">Useful English</span></a>
+    </nav>
+  </header>
+
+  <section id="team">
+    <h2><span class="n">1</span><span lang="zh-Hant">兩個人一組</span><span lang="en">Two players, one team</span></h2>
+    <div class="two">
+      <div class="role d"><div class="ico">💣</div><b><span lang="zh-Hant">拆彈員</span><span lang="en">DEFUSER</span></b>
+        <small lang="zh-Hant">有炸彈，沒有手冊</small><small lang="en">has the bomb, no manual</small></div>
+      <div class="role e"><div class="ico">📖</div><b><span lang="zh-Hant">專家</span><span lang="en">EXPERT</span></b>
+        <small lang="zh-Hant">有手冊，看不到炸彈</small><small lang="en">has the manual, can't see the bomb</small></div>
+    </div>
+    <p lang="zh-Hant">你看得到炸彈，但不知道怎麼拆。專家知道怎麼拆，但看不到炸彈。所以你們一定要<b>用英文溝通</b>：你告訴專家你看到什麼，專家告訴你要做什麼。</p>
+    <p lang="en">You can see the bomb, but you don't know how to defuse it. The Expert knows how, but can't see the bomb. So you must <b>talk in English</b>: you say what you see, and the Expert says what to do.</p>
+    <div class="tip warn">
+      <p lang="zh-Hant">🙈 <b>不可以</b>給專家看你的螢幕，也不可以看專家的手冊！只能用說的。</p>
+      <p lang="en">🙈 <b>Don't</b> show your screen to the Expert, and don't look at the manual! Only talk.</p>
+    </div>
+  </section>
+
+  <section id="start">
+    <h2><span class="n">2</span><span lang="zh-Hant">開始遊戲</span><span lang="en">Starting a game</span></h2>
+    <ol class="steps">
+      <li><span lang="zh-Hant">在主畫面按 <span class="btnlike">TEAM</span> 選你們的隊伍（老虎、獅子、猴子…）。</span><span lang="en">On the menu, tap <span class="btnlike">TEAM</span> to pick your team (Tigers, Lions, Monkeys…).</span></li>
+      <li><span lang="zh-Hant">按 <span class="btnlike" style="color:var(--red)">🎯 MISSIONS</span>，選一個任務。第一次玩？從<b>任務 1、2、3</b>（教學任務）開始，看 <a href="#practice">第 6 部分</a>。標著 <span class="btnlike">NEXT</span> 的是下一關。</span><span lang="en">Tap <span class="btnlike" style="color:var(--red)">🎯 MISSIONS</span> and pick a mission. New? Start with <b>Missions 1, 2 and 3</b> (the tutorial missions, see <a href="#practice">part 6</a>). <span class="btnlike">NEXT</span> marks the next one to play.</span></li>
+      <li><span lang="zh-Hant">專家打開 <span class="btnlike" style="color:var(--blue)">📖 EXPERT MANUAL</span>（用另一台裝置，或印出來的手冊）。</span><span lang="en">The Expert opens the <span class="btnlike" style="color:var(--blue)">📖 EXPERT MANUAL</span> (on another device, or on paper).</span></li>
+      <li><span lang="zh-Hant">倒數 3、2、1… <b>GO!</b> 計時開始！</span><span lang="en">3, 2, 1… <b>GO!</b> The clock starts!</span></li>
+    </ol>
+    <div class="tip">
+      <p lang="zh-Hant">🛠 <b>FREE PLAY</b> 是給老師用的：自己選模組和時間。</p>
+      <p lang="en">🛠 <b>FREE PLAY</b> is for teachers: choose the modules and the time yourself.</p>
+    </div>
+  </section>
+
+  <section id="bomb">
+    <h2><span class="n">3</span><span lang="zh-Hant">看懂炸彈</span><span lang="en">Reading the bomb</span></h2>
+    <p lang="zh-Hant">炸彈最上面有很多資訊。專家常常會問你這些，所以要知道它們在哪裡：</p>
+    <p lang="en">The top of the bomb has lots of information. The Expert often asks about it, so know where it is:</p>
+    <div class="mock" aria-hidden="true">
+      <div class="mk"><span class="pin">1</span><div class="m-timer">4:37</div></div>
+      <div class="mk m-serial"><span class="pin">2</span><div class="t">🐯 TIGERS · MISSION 6</div>Serial Number: <span class="v">KX482-B7R35</span><div class="c">MANUAL CODE 7F3A</div></div>
+      <div class="mk m-plate"><span class="pin">3</span>🔋🔋🔋 <span>🐼</span></div>
+      <div class="mk m-strikes"><span class="pin">4</span>❌<span class="off">⭕</span><span class="off">⭕</span><span class="mute">🔊</span></div>
+    </div>
+    <ul class="legend">
+      <li><span class="pin">1</span><span><span lang="zh-Hant"><b>計時器</b>：剩下的時間。到 0:00 炸彈就會爆炸！</span><span lang="en"><b>Timer</b>: the time left. At 0:00 the bomb explodes!</span></span></li>
+      <li><span class="pin">2</span><span><span lang="zh-Hant">你的隊伍和任務、<b>序號</b>（上面寫 <span class="en-word">Serial Number</span>）、和 <span class="en-word">MANUAL CODE</span>（手冊代碼）。</span><span lang="en">Your team and mission, the <span class="en-word">Serial Number</span>, and the <span class="en-word">MANUAL CODE</span>.</span></span></li>
+      <li><span class="pin">3</span><span><span lang="zh-Hant"><b>電池</b>（batteries）和<b>貼紙</b>（sticker，一種動物或食物）。</span><span lang="en"><b>Batteries</b> and the <b>sticker</b> (an animal or a food).</span></span></li>
+      <li><span class="pin">4</span><span><span lang="zh-Hant"><b>失誤</b>（strikes）：⭕ 還沒錯，❌ 錯了一次。旁邊是聲音開關。</span><span lang="en"><b>Strikes</b>: ⭕ is OK, ❌ is one mistake. Next to them: sound on/off.</span></span></li>
+    </ul>
+    <p lang="zh-Hant">還有：炸彈外框的<b>顏色</b>（紅、藍、綠、黃或紫）。上面這個是藍色的。</p>
+    <p lang="en">And: the <b>color</b> of the bomb's frame (red, blue, green, yellow or purple). This one is blue.</p>
+    <div class="tip">
+      <p lang="zh-Hant">🔢 開始前，請專家確認手冊上的 <span class="en-word">MANUAL CODE</span> 和你炸彈上的一樣。不一樣的話，手冊是別的版本，不能用。</p>
+      <p lang="en">🔢 Before you start, ask the Expert to check the <span class="en-word">MANUAL CODE</span>: the manual's code must be the same as your bomb's. If it's different, the manual is for another version. Don't use it.</p>
+    </div>
+  </section>
+
+  <section id="modules">
+    <h2><span class="n">4</span><span lang="zh-Hant">模組：一個一個拆</span><span lang="en">Modules: one by one</span></h2>
+    <p lang="zh-Hant">炸彈上的每一個框框都是一個<b>模組</b>（module），也就是一道謎題。把全部模組拆完，就成功了！</p>
+    <p lang="en">Each box on the bomb is a <b>module</b>: one puzzle. Defuse all the modules and you win!</p>
+    <ol class="steps">
+      <li><span lang="zh-Hant">告訴專家模組的<b>名字</b>（框框最上面的字）。專家會在手冊裡找到它。</span><span lang="en">Tell the Expert the module's <b>name</b> (at the top of the box). The Expert finds it in the manual.</span></li>
+      <li><span lang="zh-Hant">回答專家的問題：說出你看到的東西。</span><span lang="en">Answer the Expert's questions: say what you see.</span></li>
+      <li><span lang="zh-Hant">照專家說的做：按按鈕、剪線、拖卡片…</span><span lang="en">Do what the Expert says: press a button, cut a wire, drag a card…</span></li>
+    </ol>
+    <div class="mods" aria-hidden="true">
+      <div class="mod"><h4>🔌 COLOR WIRES</h4><div class="big">〰️</div><div class="cap"><span lang="zh-Hant">還沒拆</span><span lang="en">not done yet</span></div></div>
+      <div class="mod ok"><div class="big">✅</div><div class="badge">MODULE DEFUSED</div><div class="cap"><span lang="zh-Hant">拆好了！</span><span lang="en">done!</span></div></div>
+      <div class="mod lock"><div class="big">🔒</div><h4>LAST MODULE</h4><div class="cap"><span lang="zh-Hant">最後才打開</span><span lang="en">opens at the end</span></div></div>
+    </div>
+    <div class="tip">
+      <p lang="zh-Hant">🔒 有些任務的<b>最後一個模組</b>會鎖住，要先把其他的拆完才會打開。它通常是最難的。</p>
+      <p lang="en">🔒 In some missions the <b>last module</b> is locked. It opens when all the others are done. It is usually the hardest one.</p>
+    </div>
+  </section>
+
+  <section id="strikes">
+    <h2><span class="n">5</span><span lang="zh-Hant">失誤（STRIKE）</span><span lang="en">Mistakes (STRIKES)</span></h2>
+    <ul class="list">
+      <li><span lang="zh-Hant">做錯了，炸彈會搖晃，出現一個 ❌。這叫 <span class="en-word">STRIKE</span>。</span><span lang="en">A wrong move shakes the bomb and adds a ❌. That is a <span class="en-word">STRIKE</span>.</span></li>
+      <li><span lang="zh-Hant">每次失誤，計時器會跑得<b>更快</b>：<span class="speed">⏩ ×1.25</span>，然後 <span class="speed">⏩ ×1.5</span>。</span><span lang="en">Each strike makes the clock run <b>faster</b>: <span class="speed">⏩ ×1.25</span>, then <span class="speed">⏩ ×1.5</span>.</span></li>
+      <li><span lang="zh-Hant"><b>三次失誤</b>，或時間到了 → 💥 <b>BOOM!</b> 炸彈爆炸。</span><span lang="en"><b>Three strikes</b>, or the time runs out → 💥 <b>BOOM!</b></span></li>
+    </ul>
+    <div class="tip">
+      <p lang="zh-Hant">💡 不確定的時候，<b>先問清楚再按</b>。慢一點比失誤好！</p>
+      <p lang="en">💡 Not sure? <b>Ask before you press.</b> Slow is better than a strike!</p>
+    </div>
+  </section>
+
+  <section id="practice">
+    <h2><span class="n">6</span><span lang="zh-Hant">新手任務 1–3：一起練習</span><span lang="en">Practice: Missions 1–3</span></h2>
+    <p lang="zh-Hant">任務 1、2、3 是<b>教學任務</b>，每個只有一個模組。下面是你會看到的東西、專家手冊裡寫的規則，還有你們可以怎麼對話。先讀一讀，再去玩！</p>
+    <p lang="en">Missions 1, 2 and 3 are the <b>tutorial missions</b>. Each has just one module. Below: what you see, what the Expert's manual says, and how you can talk. Read it, then go and play!</p>
+    <div class="tip">
+      <p lang="zh-Hant">📖 下面米色的框框是<b>專家手冊</b>的一小段。真正的手冊只有英文，這裡加了中文翻譯幫你看懂。玩的時候，只有專家能看手冊喔！</p>
+      <p lang="en">📖 The cream boxes are small parts of the <b>Expert's manual</b>. In the game, only the Expert can see the manual!</p>
+    </div>
+
+    <div class="mission">
+      <div class="mhead"><span class="mnum">1</span><div><b>JUST WIRES</b><small>🔌 COLOR WIRES</small></div></div>
+      <h3><span lang="zh-Hant">💣 拆彈員看到的</span><span lang="en">💣 What the Defuser sees</span></h3>
+      <div class="wires" data-px-wires="red,blue,blue" aria-label="three wires: red, blue, blue"><i style="--c:#e04848"></i><i style="--c:#3f6fd8"></i><i style="--c:#3f6fd8"></i></div>
+      <p lang="zh-Hant">有 3 到 5 條線。點一條線就會<b>剪斷</b>它。只能剪對的那一條！</p>
+      <p lang="en">There are 3 to 5 wires. Tap a wire to <b>cut</b> it. Cut only the right one!</p>
+      <h3><span lang="zh-Hant">📖 專家手冊（3 條線的部分）</span><span lang="en">📖 The Expert's manual (the 3-wire part)</span></h3>
+      <div class="manual">
+        <p><strong>Ask:</strong> "How many wires do you see?" and "What color is each wire, from top to bottom?"</p>
+        <p class="zh" lang="zh-Hant">問：「你看到幾條線？」和「從上到下，每條線是什麼顏色？」</p>
+        <p><strong>3 wires:</strong></p>
+        <p>1. If there are no red wires → cut the <strong>2nd</strong> wire.</p>
+        <p class="zh" lang="zh-Hant">1. 如果沒有紅線 → 剪<strong>第 2 條</strong>。</p>
+        <p>2. If the last wire is white → cut the <strong>last</strong> wire.</p>
+        <p class="zh" lang="zh-Hant">2. 如果最後一條是白線 → 剪<strong>最後一條</strong>。</p>
+        <p>3. If there is more than one blue wire → cut the <strong>last blue</strong> wire.</p>
+        <p class="zh" lang="zh-Hant">3. 如果藍線超過一條 → 剪<strong>最後一條藍線</strong>。</p>
+        <p>4. Otherwise → cut the <strong>last</strong> wire.</p>
+        <p class="zh" lang="zh-Hant">4. 都不是的話 → 剪<strong>最後一條</strong>。</p>
+        <p class="note">Follow the rules in order. Stop at the first rule that applies.</p>
+        <p class="zh note" lang="zh-Hant">照順序看規則，第一條符合的就停下來。</p>
+        <p class="more" lang="zh-Hant">（手冊裡還有 4 條線和 5 條線的規則。）</p><p class="more" lang="en">(The manual also has rules for 4 and 5 wires.)</p>
+      </div>
+      <h3><span lang="zh-Hant">💬 對話範例</span><span lang="en">💬 Example</span></h3>
+      <div class="talk">
+        <p class="e"><b>EXPERT</b> How many wires do you see?</p>
+        <p class="d"><b>DEFUSER</b> Three.</p>
+        <p class="e"><b>EXPERT</b> What color is each wire, from top to bottom?</p>
+        <p class="d"><b>DEFUSER</b> Red, blue, blue.</p>
+        <p class="e"><b>EXPERT</b> There is a red wire… the last wire is not white… there are two blue wires! Cut the last blue wire.</p>
+        <p class="d"><b>DEFUSER</b> The third wire? OK! ✅</p>
+        <p class="why" lang="zh-Hant">規則 1：有紅線，不符合。規則 2：最後一條不是白的，不符合。規則 3：有兩條藍線 → 剪最後一條藍線，也就是第 3 條。</p>
+        <p class="why" lang="en">Rule 1: there is a red wire, so no. Rule 2: the last wire isn't white, so no. Rule 3: two blue wires → cut the last blue one, the 3rd wire.</p>
+      </div>
+    </div>
+
+    <div class="mission">
+      <div class="mhead"><span class="mnum">2</span><div><b>JUST CLOCKS</b><small>⏰ TIME LOCK: ONE CLOCK</small></div></div>
+      <h3><span lang="zh-Hant">💣 拆彈員看到的</span><span lang="en">💣 What the Defuser sees</span></h3>
+      <div class="clockmock" aria-label="a blue digital clock showing 4:50"><span>4:50</span></div>
+      <p lang="zh-Hant">一個有顏色的電子鐘。用 <span class="btnlike">HOUR ◀ ▶</span> 和 <span class="btnlike">MINUTE ◀ ▶</span> 調時間，然後按 <span class="btnlike">SET</span>。</p>
+      <p lang="en">A colored digital clock. Change the time with <span class="btnlike">HOUR ◀ ▶</span> and <span class="btnlike">MINUTE ◀ ▶</span>, then press <span class="btnlike">SET</span>.</p>
+      <h3><span lang="zh-Hant">📖 專家手冊</span><span lang="en">📖 The Expert's manual</span></h3>
+      <div class="manual">
+        <p>There is <strong>one clock</strong>. Set it and press SET. Wrong: <strong>STRIKE!</strong> The clock changes. Try again.</p>
+        <p class="zh" lang="zh-Hant">有<strong>一個時鐘</strong>。調好時間，按 SET。錯了：<strong>失誤！</strong>時鐘會換。再試一次。</p>
+        <p><strong>Ask:</strong> "What time is it? What color is the clock?"</p>
+        <p class="zh" lang="zh-Hant">問：「現在幾點？時鐘是什麼顏色？」</p>
+        <table><thead><tr><th>Color of the clock<span class="zh" lang="zh-Hant">時鐘的顏色</span></th><th>Set it…<span class="zh" lang="zh-Hant">調成…</span></th></tr></thead><tbody>
+          <tr><td><i class="sw" style="background:#e04848"></i>red <span class="zh" lang="zh-Hant">紅</span></td><td>one hour <strong>after</strong> <span class="zh" lang="zh-Hant">晚一小時</span></td></tr>
+          <tr><td><i class="sw" style="background:#3f6fd8"></i>blue <span class="zh" lang="zh-Hant">藍</span></td><td>two hours <strong>after</strong> <span class="zh" lang="zh-Hant">晚兩小時</span></td></tr>
+          <tr><td><i class="sw" style="background:#3f9e45"></i>green <span class="zh" lang="zh-Hant">綠</span></td><td>three hours <strong>after</strong> <span class="zh" lang="zh-Hant">晚三小時</span></td></tr>
+          <tr><td><i class="sw" style="background:#a65bd6"></i>purple <span class="zh" lang="zh-Hant">紫</span></td><td>four hours <strong>after</strong> <span class="zh" lang="zh-Hant">晚四小時</span></td></tr>
+        </tbody></table>
+        <p class="note">It is 4:50. The clock is blue: two hours after. Set it to <strong>6:50</strong>.</p>
+        <p class="zh note" lang="zh-Hant">現在 4:50，時鐘是藍色：晚兩小時。調成 <strong>6:50</strong>。</p>
+      </div>
+      <h3><span lang="zh-Hant">💬 對話範例</span><span lang="en">💬 Example</span></h3>
+      <div class="talk">
+        <p class="e"><b>EXPERT</b> What time is it?</p>
+        <p class="d"><b>DEFUSER</b> It's four fifty.</p>
+        <p class="e"><b>EXPERT</b> What color is the clock?</p>
+        <p class="d"><b>DEFUSER</b> Blue.</p>
+        <p class="e"><b>EXPERT</b> Blue is two hours after. Set it to six fifty.</p>
+        <p class="d"><b>DEFUSER</b> Six… fifty. SET! ✅</p>
+        <p class="why" lang="zh-Hant">只要按 HOUR ▶ 兩次，分鐘不用動。</p>
+        <p class="why" lang="en">Just press HOUR ▶ two times. The minutes stay the same.</p>
+      </div>
+    </div>
+
+    <div class="mission">
+      <div class="mhead"><span class="mnum">3</span><div><b>JUST MONSTERS</b><small>👾 MONSTER LAB</small></div></div>
+      <h3><span lang="zh-Hant">💣 拆彈員看到的</span><span lang="en">💣 What the Defuser sees</span></h3>
+      <div class="monmock"><span class="mon" data-px-monster="green,2,furry">👾</span><div class="btns"><span>ZORG</span><span>BLIP</span><span>FLOP</span><span>MEEP</span></div></div>
+      <p lang="zh-Hant">一隻怪獸和四個名字。按對的名字！這一題還要用到炸彈上方的<b>序號</b>（Serial Number）。</p>
+      <p lang="en">A monster and four names. Press the right name! This one also needs the <b>Serial Number</b> at the top of the bomb.</p>
+      <h3><span lang="zh-Hant">📖 專家手冊</span><span lang="en">📖 The Expert's manual</span></h3>
+      <div class="manual">
+        <p><strong>Ask:</strong> "How many eyes does the monster have?" "What kind of arms?" (tentacles, robot, or furry) "What color is its skin?" (purple, green, or orange)</p>
+        <p class="zh" lang="zh-Hant">問：「怪獸有幾隻眼睛？」「牠的手臂是哪一種？」（觸手 tentacles、機器手臂 robot 或毛毛的 furry）「牠的皮膚是什麼顏色？」（紫色、綠色或橘色）</p>
+        <p><strong>Step 1:</strong> Find the <strong>last NUMBER</strong> in the serial number.</p>
+        <p class="zh" lang="zh-Hant">步驟 1：找出序號裡的<strong>最後一個數字</strong>。</p>
+        <p><strong>Step 2:</strong> Use the matching rule set below:</p>
+        <p class="zh" lang="zh-Hant">步驟 2：用下面對應的規則：</p>
+        <table><thead><tr><th>Last Digit<span class="zh" lang="zh-Hant">最後一個數字</span></th><th>Use This Feature<span class="zh" lang="zh-Hant">看哪個特徵</span></th><th>Lookup</th></tr></thead><tbody>
+          <tr><td>0, 1, 2</td><td>EYES <span class="zh" lang="zh-Hant">眼睛</span></td><td>1 eye=MEEP, 2=BLIP, 3=ZORG, 4=FLOP</td></tr>
+          <tr><td>3, 4, 5</td><td>SKIN COLOR <span class="zh" lang="zh-Hant">皮膚顏色</span></td><td>purple=ZORG, green=BLIP, orange=FLOP</td></tr>
+          <tr><td>6, 7</td><td>ARMS <span class="zh" lang="zh-Hant">手臂</span></td><td>tentacles=BLIP, robot=MEEP, furry=FLOP</td></tr>
+          <tr><td>8, 9</td><td>EYES (second list) <span class="zh" lang="zh-Hant">眼睛（第二個表）</span></td><td>1 eye=BLIP, 2=FLOP, 3=MEEP, 4=ZORG</td></tr>
+        </tbody></table>
+        <p><strong>Step 3:</strong> Tell the Defuser: "Press [monster name]."</p>
+        <p class="zh" lang="zh-Hant">步驟 3：告訴拆彈員：「Press [怪獸名字].」</p>
+      </div>
+      <h3><span lang="zh-Hant">💬 對話範例</span><span lang="en">💬 Example</span></h3>
+      <div class="talk">
+        <p class="e"><b>EXPERT</b> What is the serial number?</p>
+        <p class="d"><b>DEFUSER</b> K-X-four-eight-two, dash, B-seven-R-three-four.</p>
+        <p class="e"><b>EXPERT</b> The last number is four. What color is its skin?</p>
+        <p class="d"><b>DEFUSER</b> Green.</p>
+        <p class="e"><b>EXPERT</b> Green is BLIP. Press BLIP.</p>
+        <p class="d"><b>DEFUSER</b> BLIP! ✅</p>
+        <p class="why" lang="zh-Hant">序號 KX482-B7R34 的最後一個數字是 4 → 看皮膚顏色 → 綠色 = BLIP。</p>
+        <p class="why" lang="en">In KX482-B7R34 the last number is 4 → look at the skin color → green = BLIP.</p>
+      </div>
+    </div>
+    <div class="tip">
+      <p lang="zh-Hant">🔄 三個任務都玩過以後，<b>交換角色</b>再玩一次：拆彈員變專家，專家變拆彈員。</p>
+      <p lang="en">🔄 After all three missions, <b>swap roles</b> and play again: the Defuser becomes the Expert, and the Expert becomes the Defuser.</p>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <h2><span class="n">7</span><span lang="zh-Hant">模組上的號碼</span><span lang="en">Numbers on a module</span></h2>
+    <p lang="zh-Hant">有些模組會給你一個四位數號碼，例如：</p>
+    <p lang="en">Some modules show a 4-digit number, like this:</p>
+    <p style="text-align:center;margin:10px 0"><span class="plate">ORDER NUMBER<b>4821</b></span> &nbsp; <span class="plate">SHOP NUMBER<b>3307</b></span></p>
+    <p lang="zh-Hant">先把這個號碼<b>用英文唸給專家聽</b>。專家要這個號碼，才能翻到正確的資料。號碼換了（例如失誤之後），要再唸一次。</p>
+    <p lang="en"><b>Read this number to the Expert first.</b> The Expert needs it to find the right information. If the number changes (after a strike, for example), read it again.</p>
+  </section>
+
+  <section id="solo">
+    <h2><span class="n">8</span><span lang="zh-Hant">🎯 單人題（SOLO PUZZLE）</span><span lang="en">🎯 Solo puzzles</span></h2>
+    <p lang="zh-Hant">有些模組是<b>單人題</b>：你可以自己完成，不需要手冊。例如 <span class="en-word">🌅 DAY ORDER</span>（一天的時段排順序）和 <span class="en-word">🗓️ WEEK ORDER</span>（星期幾排順序，MONDAY 已經放好了）。</p>
+    <p lang="en">Some modules are <b>solo puzzles</b>: you can do them by yourself, with no manual. For example <span class="en-word">🌅 DAY ORDER</span> (put the parts of the day in order) and <span class="en-word">🗓️ WEEK ORDER</span> (put the days of the week in order; MONDAY is already there).</p>
+    <p lang="zh-Hant">把卡片拖到 1、2、3… 的位置（或是點卡片，再點位置），然後按 <span class="btnlike">CHECK</span>。專家可以幫你，但手冊裡沒有答案喔！</p>
+    <p lang="en">Drag the cards into slots 1, 2, 3… (or tap a card, then tap a slot), then press <span class="btnlike">CHECK</span>. The Expert can help, but the answer is not in the manual!</p>
+  </section>
+
+  <section id="stars">
+    <h2><span class="n">9</span><span lang="zh-Hant">星星和結束之後</span><span lang="en">Stars, and after the game</span></h2>
+    <p class="stars" style="text-align:center">★★★</p>
+    <p lang="zh-Hant">每個任務最多可以拿三顆星：</p>
+    <p lang="en">Each mission can give you up to three stars:</p>
+    <ul class="list">
+      <li><span lang="zh-Hant">★ 拆除炸彈</span><span lang="en">★ Defuse the bomb</span></li>
+      <li><span lang="zh-Hant">★ 失誤 0 次或 1 次</span><span lang="en">★ 0 or 1 mistakes</span></li>
+      <li><span lang="zh-Hant">★ 剩下的時間至少是總時間的四分之一（例如 5:00 的任務要剩 1:15）</span><span lang="en">★ A quarter of the time is still left (a 5:00 mission: 1:15 or more)</span></li>
+    </ul>
+    <p lang="zh-Hant">結束後可以按：</p>
+    <p lang="en">After the game you can tap:</p>
+    <ul class="list">
+      <li><span class="btnlike">NEXT MISSION ▶</span> <span lang="zh-Hant">下一關</span><span lang="en">the next mission</span></li>
+      <li><span class="btnlike">PLAY AGAIN</span> / <span class="btnlike">TRY AGAIN</span> <span lang="zh-Hant">同一關再玩一次（新的炸彈）</span><span lang="en">the same mission again (a new bomb)</span></li>
+      <li><span class="btnlike">🔄 SWAP ROLES</span> <span lang="zh-Hant">交換角色：這台裝置變成專家的手冊</span><span lang="en">change roles: this device opens the Expert's manual</span></li>
+    </ul>
+  </section>
+
+  <section id="fun">
+    <h2><span class="n">10</span><span lang="zh-Hant">🎲 趣味模式（老師開了才有）</span><span lang="en">🎲 Fun mode (only if your teacher turns it on)</span></h2>
+    <ul class="list">
+      <li><span lang="zh-Hant">⏰ <b>鬧鐘</b>響了：快點 <span class="btnlike">TAP!</span> 關掉它。不會失誤。</span><span lang="en">⏰ <b>Alarm clock</b>: tap <span class="btnlike">TAP!</span> to stop it. No strike.</span></li>
+      <li><span lang="zh-Hant">🌑 <b>停電</b>：模組會變暗幾秒鐘。等一下就好。</span><span lang="en">🌑 <b>Lights out</b>: the modules go dark for a few seconds. Just wait.</span></li>
+      <li><span lang="zh-Hant">❓ <b>炸彈問答</b>：一個關於炸彈的英文問題（顏色、電池、貼紙），按 <span class="btnlike">YES</span> 或 <span class="btnlike">NO</span>。答錯或太慢 = 失誤！</span><span lang="en">❓ <b>Bomb quiz</b>: an English question about the bomb (color, batteries, sticker). Press <span class="btnlike">YES</span> or <span class="btnlike">NO</span>. Wrong or too slow = a strike!</span></li>
+    </ul>
+  </section>
+
+  <section id="english">
+    <h2><span class="n">11</span><span lang="zh-Hant">拆彈員的實用英文</span><span lang="en">Useful English for the Defuser</span></h2>
+    <table class="phr">
+      <tr><td>I see a module called Color Wires.</td><td>我看到一個叫 Color Wires 的模組。</td></tr>
+      <tr><td>There are four wires: red, blue, blue, yellow.</td><td>有四條線：紅、藍、藍、黃。</td></tr>
+      <tr><td>The serial number is K-X-4-8-2…</td><td>序號是 K-X-4-8-2…</td></tr>
+      <tr><td>The bomb is blue. It has three batteries.</td><td>炸彈是藍色的，有三顆電池。</td></tr>
+      <tr><td>The sticker is a panda.</td><td>貼紙是一隻熊貓。</td></tr>
+      <tr><td>The order number is four-eight-two-one.</td><td>訂單號碼是 4821。</td></tr>
+      <tr><td>What should I do? / What next?</td><td>我要做什麼？／接下來呢？</td></tr>
+      <tr><td>Can you say that again, please?</td><td>可以再說一次嗎？</td></tr>
+      <tr><td>Slowly, please. / How do you spell it?</td><td>請說慢一點。／怎麼拼？</td></tr>
+      <tr><td>Done! It's defused. / Oh no, a strike!</td><td>好了！拆掉了。／糟糕，失誤了！</td></tr>
+    </table>
+  </section>
+
+  <a class="go" href="index.html"><span lang="zh-Hant">💣 開始玩！</span><span lang="en">💣 PLAY NOW</span></a>
+  <footer><span lang="zh-Hant">專家的玩法在 📖 EXPERT MANUAL 最上面（中英對照）。</span><span lang="en">The Expert's "How to Play" is at the top of the 📖 EXPERT MANUAL (English and Chinese).</span></footer>
+</div>
+<script src="pixel.js"></script>
+<script src="sprites/wires.js"></script>
+<script src="sprites/monster.js"></script>
+<script>
+  // Draw the game's own pixel art in the practice missions (the CSS shapes stay if the sprites don't load).
+  (function () {
+    try {
+      document.querySelectorAll("[data-px-wires]").forEach(function (box) {
+        box.innerHTML = ""; box.classList.add("px");
+        box.dataset.pxWires.split(",").forEach(function (c, i) {
+          var img = new Image(); img.className = "pixel-art"; img.alt = c + " wire";
+          img.src = PX.wire({ color: c, shape: PX.wire.SHAPES[i % PX.wire.SHAPES.length], ends: "screw" });
+          img.width = PX.wire.size.w * 3; img.height = PX.wire.size.h * 3; box.appendChild(img);
+        });
+      });
+      document.querySelectorAll("[data-px-monster]").forEach(function (el) {
+        var v = el.dataset.pxMonster.split(","), img = new Image();
+        img.className = "pixel-art"; img.alt = v[0] + " monster, " + v[1] + " eyes, " + v[2] + " arms";
+        img.src = PX.monster({ color: v[0], eyes: +v[1], arms: v[2] });
+        img.width = PX.monster.size.w * 2; img.height = PX.monster.size.h * 2;
+        el.textContent = ""; el.style.filter = "none"; el.appendChild(img);
+      });
+    } catch (e) {}
+  })();
+</script>
+<script>
+  // Switch language in place; keep the URL (?lang=…) and the choice for next time.
+  (function () {
+    var set = function (l) {
+      document.documentElement.dataset.lang = l;
+      document.documentElement.lang = l === "en" ? "en" : "zh-Hant";
+      document.querySelectorAll(".langs a").forEach(function (a) { a.classList.toggle("on", a.dataset.l === l); a.setAttribute("aria-current", a.dataset.l === l ? "true" : "false"); });
+      try { localStorage.setItem("eslbomb-tutorial-lang", l); } catch (e) {}
+      try { var u = new URL(location.href); u.searchParams.set("lang", l); history.replaceState(null, "", u); } catch (e) {}
+    };
+    document.querySelectorAll(".langs a").forEach(function (a) {
+      a.addEventListener("click", function (e) { e.preventDefault(); set(a.dataset.l); });
+    });
+    set(document.documentElement.dataset.lang);
+  })();
+</script>
+</body>
+</html>

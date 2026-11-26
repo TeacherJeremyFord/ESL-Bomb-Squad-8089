@@ -144,8 +144,8 @@
   };
   const MidnightSnackManual = () => {
     if (React.useContext(MANUAL.Print)) return (<div>
-      <p><strong>Ask:</strong> "What is the house number?" Find the house plan below.</p>
-      <p><strong>Where are you?</strong> At the start, the Defuser is not always in their bedroom. Ask: "Where are you? What is in the room? Is there a window? What color are the doors?"</p>
+      <p><strong>Ask:</strong> "What is the house number?" Find the house plan below.</p><MANUAL.Ask>「房子號碼是多少？」</MANUAL.Ask>
+      <p><strong>Where are you?</strong> At the start, the Defuser is not always in their bedroom. Ask: "Where are you? What is in the room? Is there a window? What color are the doors?"</p><MANUAL.Ask>「你在哪裡？房間裡有什麼？有窗戶嗎？門是什麼顏色？」</MANUAL.Ask>
       <div className="lr-rules">
         <p>1. At night, everyone is sleeping. Do not walk <strong>into</strong> a room where the baby is sleeping.</p>
         <p>2. You can walk into a room with the dog or the cat <strong>one</strong> time. Two times, and it wakes up.</p>
@@ -159,10 +159,10 @@
     const [h, setH] = useState(null);
     const start = () => { const n = parseInt(entry, 10); if (n >= 1000 && n <= 9999) setH(makeHouse(n)); };
     return (<div>
-      <p><strong>Ask:</strong> "What is the house number?" Write it here and press SHOW.</p>
+      <p><strong>Ask:</strong> "What is the house number?" Write it here and press SHOW.</p><MANUAL.Ask>「房子號碼是多少？」</MANUAL.Ask>
       <div className="lr-start"><input inputMode="numeric" maxLength={4} value={entry} onChange={(e) => setEntry(e.target.value.replace(/\D/g, ""))} placeholder="0000" /><button onClick={start}>SHOW</button></div>
       {h && <Plan h={h} />}
-      <p><strong>Where are you?</strong> At the start, the Defuser is not always in their bedroom. Ask: "Where are you? What is in the room? Is there a window? What color are the doors?"</p>
+      <p><strong>Where are you?</strong> At the start, the Defuser is not always in their bedroom. Ask: "Where are you? What is in the room? Is there a window? What color are the doors?"</p><MANUAL.Ask>「你在哪裡？房間裡有什麼？有窗戶嗎？門是什麼顏色？」</MANUAL.Ask>
       <div className="lr-rules">
         <p>1. At night, everyone is sleeping. Do not walk <strong>into</strong> a room where the baby is sleeping.</p>
         <p>2. You can walk into a room with the dog or the cat <strong>one</strong> time. Two times, and it wakes up.</p>
@@ -195,9 +195,18 @@
   `;
   document.head.appendChild(css);
 
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = ["kitchen", "bathroom", "bedroom", "living room", "door", "window", "night", "sleep", "go to bed", "walk", "go", "there", "where", "at", "baby", "dog", "cat", "cake", "father", "mother", "red", "blue", "green", "yellow"];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["<b>One room</b> of a house at night, and doors to other rooms.", "晚上房子裡的<b>一個房間</b>，還有通到別的房間的門。"],
+    play: ["Find the cake, take it, and go back to bed. Only you have the house plan, and the Defuser only sees one room at a time. Don't wake anyone up!",
+      "找到蛋糕，拿走，再回到床上。只有你有房子的平面圖，拆彈員一次只看得到一個房間。不要吵醒任何人！"],
+    find: [MANUAL.intro.number("HOUSE NUMBER", "房子號碼")],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push({
     id: "midnightSnack", name: "🍰 Midnight Snack", type: "midnightSnack", difficulty: "B1",
-    Component: MidnightSnackModule, Manual: MidnightSnackManual,
+    vocab: VOCAB, uses: ["number"], intro: INTRO, Component: MidnightSnackModule, Manual: MidnightSnackManual,
     _test: Object.assign(TEST, { makeHouse, solve, doorsOf, room }),
   });
 })();

@@ -123,7 +123,7 @@
   const MysteryGuestManual = () => {
     if (React.useContext(MANUAL.Print)) return (<div>
       <p>The bomb maker is at the party. The Defuser asks the bomb yes or no questions. Only you can read the answers!</p>
-      <p><strong>Ask:</strong> "What is the party number?" Find the party below and read the witness notes.</p>
+      <p><strong>Ask:</strong> "What is the party number?" Find the party below and read the witness notes.</p><MANUAL.Ask>「派對號碼是多少？」</MANUAL.Ask>
       <p><strong>After each question, ask:</strong> "What is the answer code?" A code like <strong>2-KD</strong> means question 2, letters KD. Find the letters in the column for that question. Tell the Defuser the answer.</p>
       {MANUAL.codebook("mysteryGuest").map((n) => (<div key={n} className="mk-entry"><h4>PARTY NUMBER {n}</h4>
         <p><strong>Witness notes:</strong> {makeParty(n).notes.join(" ")}</p>
@@ -136,11 +136,11 @@
     const show = () => { const n = parseInt(entry, 10); if (n >= 1000 && n <= 9999) { setParty(n); setFeed([]); } };
     const read = () => { const d = party && decode(party, codeIn); if (!d) return setErr("Check the code."); setErr(null); setFeed((f) => [...f.filter((x) => x.q !== d.q), d].sort((a, b) => a.q - b.q)); setCodeIn(""); };
     return (<div>
-      <p><strong>Ask:</strong> "What is the party number?" Write it here and press SHOW.</p>
+      <p><strong>Ask:</strong> "What is the party number?" Write it here and press SHOW.</p><MANUAL.Ask>「派對號碼是多少？」</MANUAL.Ask>
       <div className="lr-start"><input inputMode="numeric" maxLength={4} value={entry} onChange={(e) => setEntry(e.target.value.replace(/\D/g, ""))} placeholder="0000" /><button onClick={show}>SHOW</button></div>
       {notes && <div className="lr-rules"><p><strong>Witness notes:</strong></p>{notes.map((n) => <p key={n} className="mg-note">{n}</p>)}</div>}
       <p>The bomb maker is at the party. The Defuser asks the bomb yes or no questions. Only you can read the answers!</p>
-      <p><strong>Ask:</strong> "What is the answer code?" Write it here and press READ. Then tell the Defuser the answer.</p>
+      <p><strong>Ask:</strong> "What is the answer code?" Write it here and press READ. Then tell the Defuser the answer.</p><MANUAL.Ask>「答案代碼是多少？」</MANUAL.Ask>
       <div className="lr-start"><input value={codeIn} maxLength={5} onChange={(e) => setCodeIn(e.target.value.toUpperCase())} placeholder="1-AB" disabled={!party} /><button onClick={read} disabled={!party}>READ</button></div>
       {err && <p style={{ color: "#ff6a6a" }}>{err}</p>}
       <div className="mg-feed">{feed.map((f) => <p key={f.q}>Question {f.q}: <b>{f.text}</b></p>)}</div>
@@ -170,9 +170,18 @@
   `;
   document.head.appendChild(css);
 
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = ["who", "what", "yes", "no", "not", "can", "do/does/did", "have/has", "like", "play", "dance", "sing", "read", "write", "draw", "he is", "she is", "name", "kite", "ball", "yo-yo", "doll", ["guest", "客人"], ["party", "派對"], ["question", "問題"], ["answer", "答案"], ["accuse", "指認"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["The <b>party guests</b>, <b>question tiles</b>, and SEND and ACCUSE buttons.", "<b>派對的客人</b>、<b>問題字卡</b>，還有 SEND 和 ACCUSE 按鈕。"],
+    play: ["The bomb maker is at the party. The Defuser makes yes/no questions and sends them. Only you can read the answers. Then the Defuser presses ACCUSE and the guest.",
+      "做炸彈的人在派對裡。拆彈員用字卡組成是非題送出。只有你看得懂答案。最後拆彈員按 ACCUSE，再按那個客人。"],
+    find: [MANUAL.intro.number("PARTY NUMBER", "派對號碼"), ["After each question the module shows an <b>ANSWER CODE</b> (like 2-KD). Type it in here.", "每問一題，模組會出現<b>答案代碼</b>（像 2-KD）。把它輸入到這裡。"]],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push({
     id: "mysteryGuest", name: "🎉 Mystery Guest", type: "mysteryGuest", difficulty: "B1",
-    Component: MysteryGuestModule, Manual: MysteryGuestManual,
+    vocab: VOCAB, uses: ["number"], intro: INTRO, Component: MysteryGuestModule, Manual: MysteryGuestManual,
     _test: Object.assign(TEST, { makeParty, answer, encode, decode, SENTENCES }),
   });
 })();

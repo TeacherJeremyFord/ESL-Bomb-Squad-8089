@@ -1,4 +1,4 @@
-# Modules M01–M21
+# Modules M01–M22
 
 Each file here is one bomb module from `docs/design/modules/` (design + build spec). The build specs
 were written for the old multi-device Python server; these are their single-page versions for the live
@@ -16,8 +16,38 @@ game (`web/index.html`).
      `index.html`). A rule can read it instead of the serial; give `bomb` a default, since the test harness doesn't pass one.
    - `Manual()` is its section in the Expert manual.
 3. Add `<script type="text/babel" src="modules/mXX-name.jsx">` to `index.html` (and any new `sprites/*.js`).
+4. Give it its **appendix data** in the registration (the manual's appendix is built from the modules it shows):
+   - `vocab`: every word the module uses, as `const VOCAB = [...]` (double quotes). A word on the school's 260 list is
+     a plain string (`"red"`; Chinese comes from `vocab-260.js`); any other word is a pair: `["wire", "電線"]`.
+   - `uses`: the bomb parts it needs that are not on the module: `"serial"`, `"batteries"`, `"sticker"`, `"color"`,
+     `"number"` (a number box the Expert types in).
+   Then run `python3 tools/check_vocab.py`: it fails if a module has no word list, or lists a word it doesn't use.
+5. Give it an `intro` in its registration: `const INTRO = { see, play, find }` (see below).
 
 The game picks it up automatically: mission setup, the module list and the manual.
+
+## Appendix
+
+After the module sections the manual has **📎 Appendix A · The Bomb** (the bomb parts the shown modules need:
+Serial Number, batteries, sticker, color, number boxes…) and **📎 Appendix B · Words** (each shown module's words,
+English and Chinese). Both are built from the modules' `vocab` and `uses`, so a mission manual only has that
+mission's words. Only one section is open at a time: opening the appendix closes the module. Shared text is in
+`appendix.js`; `vocab-260.js` is generated from `docs/design/modules/vocab_260.tsv` by `tools/build_vocab_dict.py`.
+
+## Module intros (bilingual)
+
+Every module brings its own `intro` in its registration (`intro: INTRO`; the 16 built-ins have it in
+`MODULES_LIST`): what the Defuser sees, how it is played, and where to find what is not on the module (Serial
+Number, batteries, sticker, bomb color, a number to type in). Each text is `[English, 中文]`; the manual shows it
+as a box at the top of the module's section. The rules stay English. Shared `find` lines are in `MANUAL.intro`
+(`web/manual-kit.js`): `MANUAL.intro.serial("the last number", "最後一個數字")`, `MANUAL.intro.onModule`,
+`MANUAL.intro.paper`, `MANUAL.intro.number("ORDER NUMBER", "訂單號碼")`… `tools/check_vocab.py` fails if a module
+has no intro.
+
+## Solo puzzles
+
+A module with `solo: true` is a **SOLO PUZZLE**: the Defuser can do it alone. The Expert can help (talk, check),
+but the manual gives no answer. The setup list shows "🎯 SOLO". Day Order and Week Order are solo puzzles.
 
 ## Sync codes
 
@@ -58,7 +88,8 @@ table or codebook changes; change `CYCLE` in `manual-kit.js` for new rounds (and
 M01 A2 · M02 A2 · M03 A2+ (one weather change) · M04 A2 · M05 B1 · M06 A2 · M07 B1 · M08 B1 · M09 B1 ·
 M10 A2 · M11 B1 · M12 B1 (gate 2.0 s instead of 1.5 s) · M13 A2 + B1 "Twins" (400-list numbers; the lock number's parity picks the tier).
 M14 Time Lock A1 in three puzzle versions: One Clock 🧩1, Two Clocks 🧩3, Time Lock 🧩4 (fixed manuals).
-M15 Day Order A1 🧩1: put the six parts of the day in order. Defuser only (the manual says so, and gives no answer).
+M15 Day Order A1 🧩1: put the six parts of the day in order. SOLO PUZZLE (the manual says so, and gives no answer).
+M22 Week Order A1 🧩1: SOLO PUZZLE, the days of the week. MONDAY is given (locked in slot 1); put TUESDAY…SUNDAY in slots 2–7. Same engine as M15 (`window.ORDER_MODULE`, so m15 must load first).
 M16 Busy Week A2 🧩3, two versions on the same three fixed week planners (GRANDPA, MOM, SISTER): Busy Week (drag events into MORNING…MIDNIGHT) and Busy Week: When? (drag parts of the day next to shuffled events). Evening/night = the order of the two late events.
 M18 Greeting Door A1: a clock on a door, press GOOD MORNING/AFTERNOON/EVENING/NIGHT. 1 door 🧩1, Three Doors 🧩2, Five Doors 🧩3 (`makeModule(n)`). Practice module: the Defuser can do it alone; the manual has the full rule.
 M19 Meet Up A2 🧩3: the bomb shows YOUR DAY (six times + things); one is the same thing at the same time as the person's Busy Week planner; press that part of the day. Needs M16 loaded first (`window.BUSY_WEEK`). Each file's header says what differs from the spec.

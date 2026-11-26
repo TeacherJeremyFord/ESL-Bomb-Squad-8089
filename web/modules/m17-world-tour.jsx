@@ -311,6 +311,7 @@
       <p>The Defuser has a <strong>map of the world</strong> and a <strong>plane</strong>.</p>
       <p><strong>Ask:</strong> "What color is the plane?" Find the plane in the list. Read the four places, one by one.
         The Defuser touches them on the map, in order: 1, 2, 3, 4.</p>
+      <MANUAL.Ask>「飛機是什麼顏色？」</MANUAL.Ask>
       <ListTable version="names" />
       <p><strong>Wrong place: STRIKE!</strong> Start again from place 1.</p>
       <p className="wt-eg">"The plane is green." "OK. Number one: Africa. Number two: the Indian Ocean…"</p>
@@ -319,6 +320,7 @@
       <p>The Defuser has a <strong>map of the world</strong> and a <strong>plane</strong>. The Defuser's map has <strong>no names</strong>!</p>
       <p><strong>Ask:</strong> "What color is the plane?" Find the plane in the list. Tell the Defuser the four places, in order: 1, 2, 3, 4.
         Use your map. Help them find each place.</p>
+      <MANUAL.Ask>「飛機是什麼顏色？」</MANUAL.Ask>
       <ListTable version="blank" />
       <WorldMap names zoomable={!React.useContext(MANUAL.Print)} />
       <div className="wt-words">
@@ -340,6 +342,9 @@
     .wt-lamps span{width:26px;height:26px;border-radius:50%;background:#222;border:2px solid #555;color:#888;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:0.75rem;}
     .wt-lamps span.now{border-color:#ffcc00;color:#ffcc00;} .wt-lamps span.on{background:#3bff6a;border-color:#3bff6a;color:#0a1520;box-shadow:0 0 10px #3bff6a;}
     .wt-frame{position:relative;border:3px solid #333;border-radius:8px;overflow:hidden;background:#1f5f8f;}
+    /* never taller than the screen: the map is W:H (about 2.17:1), and ~11rem is the module's title, plane and padding */
+    .wt .wt-frame{max-width:calc((100vh - 11rem) * ${W / H});margin-inline:auto;}
+    @supports (height:100dvh){ .wt .wt-frame{max-width:calc((100dvh - 11rem) * ${W / H});} }
     .wt-frame.wt-shake{animation:wt-shake 0.4s;}
     @keyframes wt-shake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-6px);}40%,80%{transform:translateX(6px);}}
     .wt-map{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
@@ -375,8 +380,24 @@
   document.head.appendChild(css);
 
   const _test = Object.assign(TEST, { LISTS, PLACES, PLANES, BY_ID, SHAPES, STOPS, makeLists, X, Y });
+  // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
+  const VOCAB = [["North America", "北美洲"], ["South America", "南美洲"], ["Europe", "歐洲"], ["Africa", "非洲"], ["Asia", "亞洲"], ["Australia", "澳洲"], ["Antarctica", "南極洲"], ["Pacific Ocean", "太平洋"], ["Atlantic Ocean", "大西洋"], ["Indian Ocean", "印度洋"], ["Arctic Ocean", "北冰洋"], ["Southern Ocean", "南冰洋"], ["ocean", "海洋"], ["north", "北"], ["south", "南"], "plane", ["map", "地圖"], ["world", "世界"]];
+  const VOCAB_BLANK = [["North America", "北美洲"], ["South America", "南美洲"], ["Europe", "歐洲"], ["Africa", "非洲"], ["Asia", "亞洲"], ["Australia", "澳洲"], ["Antarctica", "南極洲"], ["Pacific Ocean", "太平洋"], ["Atlantic Ocean", "大西洋"], ["Indian Ocean", "印度洋"], ["Arctic Ocean", "北冰洋"], ["Southern Ocean", "南冰洋"], ["ocean", "海洋"], ["north", "北"], ["south", "南"], "plane", ["map", "地圖"], ["world", "世界"], "under", "next to", ["between", "在…之間"], ["above", "在…上方"]];
+  // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
+  const INTRO = {
+    see: ["A <b>world map</b> with names, and a <b>plane</b> in one color.", "一張有名字的<b>世界地圖</b>，還有一架<b>飛機</b>（一種顏色）。"],
+    play: ["The plane's color gives you a list of four places. The Defuser touches them on the map, in order.",
+      "飛機的顏色會告訴你四個地方。拆彈員照順序在地圖上點它們。"],
+    find: [MANUAL.intro.onModule],
+  };
+  const INTRO_BLANK = {
+    see: ["A <b>world map with no names</b>, and a <b>plane</b> in one color.", "一張<b>沒有名字的世界地圖</b>，還有一架<b>飛機</b>（一種顏色）。"],
+    play: ["The plane's color gives you four places. Your map has the names: help the Defuser find each place (\"It's under Asia.\").",
+      "飛機的顏色會告訴你四個地方。你的地圖有名字：幫拆彈員找到每個地方（「It's under Asia.」）。"],
+    find: [MANUAL.intro.onModule],
+  };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push(
-    { id: "worldTour", name: "✈️ World Tour", type: "worldTour", difficulty: "A1", puzzle: 1, Component: makeModule("names"), Manual: MANUALS.names, _test },
-    { id: "worldTourBlank", name: "✈️ World Tour: Blank Map", type: "worldTourBlank", difficulty: "A2", puzzle: 2, Component: makeModule("blank"), Manual: MANUALS.blank, _test },
+    { id: "worldTour", name: "✈️ World Tour", type: "worldTour", difficulty: "A1", vocab: VOCAB, uses: [], intro: INTRO, puzzle: 1, Component: makeModule("names"), Manual: MANUALS.names, wide: true, _test },
+    { id: "worldTourBlank", name: "✈️ World Tour: Blank Map", type: "worldTourBlank", difficulty: "A2", vocab: VOCAB_BLANK, uses: [], intro: INTRO_BLANK, puzzle: 2, Component: makeModule("blank"), Manual: MANUALS.blank, wide: true, _test },
   );
 })();
