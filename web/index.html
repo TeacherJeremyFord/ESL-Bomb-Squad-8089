@@ -828,6 +828,9 @@ const AppendixWords = ({mods}) => {
     <h4>{g.names.join(" · ")}</h4>
     <div className="appx-grid">{g.words.map(([en,zh],i)=>(<div key={i} className="appx-w"><b>{en}</b><span lang="zh-Hant">{zh}</span></div>))}</div></div>))}</div>);
 };
+/* A-Z order for manual sections: sorts its children by their title, ignoring the emoji in front. */
+const sortName=(t)=>String(t||"").replace(/^[^A-Za-z0-9]+/,"").toLowerCase();
+const ByName=({children})=>React.Children.toArray(children).sort((x,y)=>sortName(x.props.title).localeCompare(sortName(y.props.title),"en",{numeric:true}));
 const ExpertManual = ({only,print}) => {
   const [openSection,setOpenSection] = useState(null);
   const toggle = (id) => setOpenSection(o=>o===id?null:id);
@@ -852,6 +855,8 @@ const ExpertManual = ({only,print}) => {
       <p>• "What is on the <strong>sticker</strong>?" (an animal or a food)</p><MANUAL.Ask>「貼紙上是什麼？」（一種動物或一種食物）</MANUAL.Ask>
       <p>• "What is the <strong>serial number</strong>?"</p><MANUAL.Ask>「序號是什麼？」</MANUAL.Ask></div></div>
 
+    {/* The module sections in A-Z order of their names (emoji ignored), so the Expert can find one fast. */}
+    <ByName>
     <S id="wires" title="🔌 Color Wires">
       <p><strong>Ask:</strong> "How many wires do you see?" and "What color is each wire, from top to bottom?"</p><MANUAL.Ask>「你看到幾條線？」和「從上到下，每條線是什麼顏色？」</MANUAL.Ask>
       <p><strong>3 wires:</strong></p>
@@ -1055,6 +1060,7 @@ const ExpertManual = ({only,print}) => {
       // Two modules can share one manual (Teen Code + Teen Code: Twins). On paper, print it once.
       const first=all.find(x=>x.Manual===m.Manual), shown=!only||only.includes(first.id);
       return (<S key={m.id} id={m.id} title={m.name} intro={!(print&&first!==m&&shown)}>{print&&first!==m&&shown?<p>Use the <strong>{first.name}</strong> section. It is the same.</p>:<m.Manual only={only}/>}</S>);})}
+    </ByName>
     <div className="appx-divider">📎 APPENDIX · 附錄</div>
     <S id="appx-parts" always intro={false} title="📎 Appendix A · The Bomb · 附錄 A · 炸彈的各部分"><AppendixParts mods={shown} only={only}/></S>
     <S id="appx-words" always intro={false} title="📎 Appendix B · Words · 附錄 B · 單字"><AppendixWords mods={shown}/></S>
