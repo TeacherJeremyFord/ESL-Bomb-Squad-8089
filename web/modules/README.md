@@ -1,4 +1,4 @@
-# Modules M01–M22
+# Modules M01–M23
 
 Each file here is one bomb module from `docs/design/modules/` (design + build spec). The build specs
 were written for the old multi-device Python server; these are their single-page versions for the live
@@ -65,6 +65,7 @@ same round from a seeded RNG.
 | M10 Gift Shop: Price List | SHOP NUMBER (new one on a strike) | the price list for all 18 things |
 | M12 Animal Race Day | RACE NUMBER | the entry list |
 | M13 Teen Code | LOCK NUMBER | the five-number code, as words |
+| M23 Cookie Thief (all four) | CASE NUMBER | each person's lines (who was where) |
 
 M01, M03, M04, M05, M06 and M11 have fixed manuals (M06 and M11 also read the bomb's serial).
 

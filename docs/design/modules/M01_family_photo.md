@@ -1,7 +1,7 @@
 # M01: Family Photo
 
 **Target vocab (32):** grandfather, grandmother, father, mother, brother, sister, boy, girl, baby, friend, teacher, student, singer, farmer, doctor, nurse, tall, short, big, small, old, new, thin, fat, hair, who, other, not, he is, she is, name, have/has
-**Off-list words needed:** press, photo, family (on the 400 list), man, woman (on the 400 list)
+**Off-list words needed:** press, photo, family (on the 400 list), man, woman (on the 400 list), aunt, uncle, cousin (added 2026-11-29: the class scored 21.7% on Family)
 **Difficulty:** A1–B1 · **Time:** 60–120 s · **Route:** vocab-first (Family + People + Appearances)
 **Status:** Draft
 

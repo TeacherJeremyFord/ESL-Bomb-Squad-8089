@@ -9,14 +9,16 @@
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
 
-  const ROLES = ["grandfather", "grandmother", "father", "mother", "brother", "sister", "baby"];
-  const LOOK = { grandfather: "old-man", grandmother: "old-woman", father: "man", mother: "woman", brother: "boy", sister: "girl", baby: "baby" };
-  const ADULT = ["grandfather", "grandmother", "father", "mother"];
+  const ROLES = ["grandfather", "grandmother", "father", "mother", "uncle", "aunt", "brother", "sister", "cousin", "baby"];
+  // A cousin can be a boy or a girl: the family page gives the look (see m()).
+  const LOOK = { grandfather: "old-man", grandmother: "old-woman", father: "man", mother: "woman", uncle: "man", aunt: "woman", brother: "boy", sister: "girl", baby: "baby" };
+  const ADULT = ["grandfather", "grandmother", "father", "mother", "uncle", "aunt"];
   const JOBS = ["doctor", "nurse", "teacher", "student", "singer", "farmer", "none"];
 
-  // m(role, tall/short or big/small, build, hair, job, item, outfit, which traits the book says)
-  const m = (role, hs, build, hair, job, item, outfit, says) => ({
-    role, look: LOOK[role], ...(ADULT.includes(role) ? { height: hs } : { size: hs }), build, hair, job, item, outfit, says,
+  // m(role, tall/short or big/small, build, hair, job, item, outfit, which traits the book says, look for a cousin)
+  // Two people with the same look (father and uncle, mother and aunt) must differ in what the book says about them.
+  const m = (role, hs, build, hair, job, item, outfit, says, look = LOOK[role]) => ({
+    role, look, ...(ADULT.includes(role) ? { height: hs } : { size: hs }), build, hair, job, item, outfit, says,
   });
 
   // The Expert's book. Every page is fixed, so the manual is the same on every device.
@@ -26,13 +28,16 @@
       m("grandmother", "short", "fat", "gray", "singer", "new-hat", 1, ["hs", "job", "item"]),
       m("father", "tall", "fat", "black", "doctor", "none", 2, ["hs", "build", "job"]),
       m("mother", "tall", "thin", "black", "teacher", "none", 3, ["job", "hair"]),
+      m("uncle", "short", "thin", "brown", "singer", "none", 1, ["hs", "job"]),
       m("sister", "small", "thin", "brown", "student", "old-bookbag", 0, ["hs", "job", "item"]),
     ],
     WANG: [
       m("grandmother", "tall", "thin", "white", "none", "old-hat", 2, ["hs", "item"]),
       m("father", "short", "thin", "brown", "farmer", "none", 0, ["hs", "build", "job"]),
       m("mother", "short", "fat", "black", "nurse", "none", 1, ["build", "job"]),
+      m("aunt", "tall", "thin", "brown", "teacher", "none", 2, ["hs", "build"]),
       m("brother", "big", "fat", "black", "none", "big-ball", 3, ["hs", "build", "item"]),
+      m("cousin", "small", "thin", "black", "student", "new-bookbag", 1, ["job", "item"], "girl"),
       m("baby", "small", null, null, "none", "new-hat", 0, ["hs", "item"]),
     ],
     CHEN: [
@@ -41,19 +46,23 @@
       m("mother", "tall", "fat", "brown", "doctor", "none", 0, ["hs", "build", "job"]),
       m("brother", "small", "thin", "brown", "student", "new-bookbag", 2, ["hs", "item"]),
       m("sister", "big", "fat", "black", "none", "small-dog", 1, ["build", "item"]),
+      m("cousin", "big", "fat", "black", "none", "big-ball", 3, ["hs", "build", "item"], "boy"),
     ],
     LEE: [
       m("grandmother", "short", "thin", "gray", "nurse", "none", 0, ["hs", "job"]),
       m("father", "tall", "fat", "brown", "singer", "none", 2, ["build", "job", "hair"]),
       m("mother", "short", "thin", "black", "none", "big-dog", 3, ["hs", "item"]),
+      m("aunt", "tall", "fat", "brown", "nurse", "none", 1, ["hs", "job"]),
       m("brother", "big", "thin", "black", "none", "small-ball", 1, ["hs", "build", "item"]),
       m("baby", "big", null, null, "none", "big-ball", 0, ["hs", "item"]),
     ],
     KO: [
       m("grandfather", "tall", "fat", "white", "doctor", "none", 1, ["hs", "build", "job"]),
       m("grandmother", "tall", "thin", "white", "farmer", "none", 0, ["build", "job"]),
+      m("uncle", "tall", "thin", "black", "farmer", "none", 3, ["hs", "job"]),
       m("mother", "tall", "thin", "brown", "singer", "new-hat", 2, ["hs", "item"]),
       m("sister", "small", "fat", "brown", "student", "old-bookbag", 3, ["hs", "build", "item"]),
+      m("cousin", "small", "fat", "black", "student", "old-bookbag", 0, ["hs", "build"], "boy"),
       m("baby", "small", null, null, "none", "old-hat", 0, ["hs", "item"]),
     ],
     WU: [
@@ -80,7 +89,7 @@
   };
 
   /* --- the book's sentences --- */
-  const SHE = ["grandmother", "mother", "sister"];
+  const SHE = ["old-woman", "woman", "girl"]; // looks
   const ITEM = {
     "new-hat": "a new hat", "old-hat": "an old hat", "new-bookbag": "a new bookbag", "old-bookbag": "an old bookbag",
     "big-ball": "a big ball", "small-ball": "a small ball", "big-dog": "a big dog", "small-dog": "a small dog",
@@ -88,7 +97,7 @@
   const sentences = (p) => {
     const baby = p.role === "baby";
     let subject = baby ? "The baby" : `My ${p.role}`;
-    const next = () => { const s = subject; subject = baby ? "The baby" : SHE.includes(p.role) ? "She" : "He"; return s; };
+    const next = () => { const s = subject; subject = baby ? "The baby" : SHE.includes(p.look) ? "She" : "He"; return s; };
     const out = [], adj = [];
     if (p.says.includes("hs")) adj.push(p.height || p.size);
     if (p.says.includes("build")) adj.push(p.build);
@@ -189,7 +198,7 @@
   document.head.appendChild(css);
 
   // Appendix: the words this module uses (see web/appendix.js), checked by tools/check_vocab.py
-  const VOCAB = ["grandfather", "grandmother", "father", "mother", "brother", "sister", "boy", "girl", "baby", "friend", "teacher", "student", "singer", "farmer", "doctor", "nurse", "tall", "short", "big", "small", "old", "new", "thin", "fat", "hair", "who", "not", "he is", "she is", "name", "have/has", ["family", "家庭"], ["photo", "照片"]];
+  const VOCAB = ["grandfather", "grandmother", "father", "mother", "brother", "sister", "boy", "girl", "baby", "friend", ["aunt", "阿姨／姑姑"], ["uncle", "叔叔／舅舅"], ["cousin", "堂／表兄弟姊妹"], "teacher", "student", "singer", "farmer", "doctor", "nurse", "tall", "short", "big", "small", "old", "new", "thin", "fat", "hair", "who", "not", "he is", "she is", "name", "have/has", ["family", "家庭"], ["photo", "照片"]];
   // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
   const INTRO = {
     see: ["A <b>family photo</b> with a family name on it.", "一張<b>全家福照片</b>，上面寫著家庭的名字。"],
