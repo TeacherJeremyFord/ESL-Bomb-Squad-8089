@@ -62,6 +62,8 @@ const { useState, useEffect, useCallback, useRef, useMemo } = React;
 const TEST_MODE = new URLSearchParams(location.search).has("test");
 
 /* ===== UTILITIES ===== */
+/* A random-number source that is the same every time (for the walk-through tutorial, which must never change). */
+const fixedRandom = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const generateSerialNumber = () => {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
   const nums = "0123456789";
@@ -242,13 +244,16 @@ const MODULES_LIST = [
 /* ===================== MODULES ===================== */
 
 /* COLOR WIRES */
-const ColorWiresModule = ({ serialNumber, onSuccess, onStrike }) => {
+/* `preset` (the walk-through tutorial only): a fixed list of colors, top to bottom. The wires then look the same
+   every time too. The game never passes it. */
+const ColorWiresModule = ({ serialNumber, onSuccess, onStrike, preset }) => {
   const wireColors = ["red","blue","yellow","green","white","black"];
   const [wires] = useState(() => {
-    const count = Math.floor(Math.random()*3)+3;
-    const pick=(a)=>a[Math.floor(Math.random()*a.length)];
+    const rnd = preset ? fixedRandom(preset.join().length * 7919) : Math.random;
+    const count = preset ? preset.length : Math.floor(rnd()*3)+3;
+    const pick=(a)=>a[Math.floor(rnd()*a.length)];
     // color decides the answer; bends, terminals, shade and how/where it gets cut are decoration, so no two wires look alike.
-    return Array.from({length:count},(_,i)=>({id:i,color:pick(wireColors),cut:false,shape:pick(PX.wire.SHAPES),ends:pick(PX.wire.ENDS),tone:Math.random()*2-1,cutAt:0.25+Math.random()*0.5,gap:5+Math.floor(Math.random()*6),cutStyle:pick(PX.wire.CUTS)}));
+    return Array.from({length:count},(_,i)=>({id:i,color:preset?preset[i]:pick(wireColors),cut:false,shape:pick(PX.wire.SHAPES),ends:pick(PX.wire.ENDS),tone:rnd()*2-1,cutAt:0.25+rnd()*0.5,gap:5+Math.floor(rnd()*6),cutStyle:pick(PX.wire.CUTS)}));
   });
   const [wireState,setWireState] = useState(wires);
   const [solved,setSolved] = useState(false);
@@ -289,13 +294,15 @@ const UserNameModule = ({ serialNumber, onSuccess, onStrike }) => {
 
 
 /* MONSTER LAB */
-const MonsterLabModule = ({ serialNumber, onSuccess, onStrike }) => {
+/* `preset` (the walk-through tutorial only): {eyes, arms, color}. The other parts are then the same every time too. */
+const MonsterLabModule = ({ serialNumber, onSuccess, onStrike, preset }) => {
   const monsterNames=["ZORG","BLIP","FLOP","MEEP"];
   const eyeCounts=[1,2,3,4]; const armTypes=["tentacles","robot","furry"]; const skinColors=["purple","green","orange"];
   
-  const pick=(a)=>a[Math.floor(Math.random()*a.length)];
+  const rnd = useMemo(()=>preset?fixedRandom(4271):Math.random,[]);
+  const pick=(a)=>a[Math.floor(rnd()*a.length)];
   // eyes / arms / color decide the answer; every other part is random decoration from the parts kit.
-  const [monster] = useState(()=>{const P=PX.monster.PARTS;return{eyes:pick(eyeCounts),arms:pick(armTypes),color:pick(skinColors),head:pick(P.head),body:pick(P.body),legs:pick(P.legs),eyeStyle:pick(P.eyeStyle),mouth:pick(P.mouth),nose:pick(P.nose),horns:pick(P.horns)};});
+  const [monster] = useState(()=>{const P=PX.monster.PARTS;return{eyes:pick(eyeCounts),arms:pick(armTypes),color:pick(skinColors),head:pick(P.head),body:pick(P.body),legs:pick(P.legs),eyeStyle:pick(P.eyeStyle),mouth:pick(P.mouth),nose:pick(P.nose),horns:pick(P.horns),...preset};});
   const ld = getLastDigit(serialNumber);
   const byEyes={1:"MEEP",2:"BLIP",3:"ZORG",4:"FLOP"}, byColor={purple:"ZORG",green:"BLIP",orange:"FLOP"}, byArms={tentacles:"BLIP",robot:"MEEP",furry:"FLOP"};
   const correct = ld<=2?byEyes[monster.eyes]:ld<=5?byColor[monster.color]:ld<=7?byArms[monster.arms]:monsterNames[monster.eyes%4];
@@ -833,15 +840,18 @@ const AppendixWords = ({mods}) => {
 /* A-Z order for manual sections: sorts its children by their title, ignoring the emoji in front. */
 const sortName=(t)=>String(t||"").replace(/^[^A-Za-z0-9]+/,"").toLowerCase();
 const ByName=({children})=>React.Children.toArray(children).sort((x,y)=>sortName(x.props.title).localeCompare(sortName(y.props.title),"en",{numeric:true}));
-const ExpertManual = ({only,print}) => {
-  const [openSection,setOpenSection] = useState(null);
-  const toggle = (id) => setOpenSection(o=>o===id?null:id);
-  /* one section open at a time: opening the appendix closes the module, opening a module closes the appendix.
-     Bring the opened heading into view, so closing a long section above it doesn't lose the reader. */
-  useEffect(()=>{ if(print||!openSection) return; const el=document.querySelector(`[data-sec="${openSection}"]`); if(el) el.scrollIntoView({block:"start"}); },[openSection]);
+const ExpertManual = ({only,print,expand}) => {
+  /* `expand` (a mission picked in the manual screen): that mission's module sections start open, so the Expert
+     doesn't have to tap each one, and each section then opens and closes on its own.
+     Otherwise one section is open at a time: opening the appendix closes the module, opening a module closes the appendix.
+     Bring a heading the reader opens into view, so closing a long section above it doesn't lose the reader. */
+  const [open,setOpen] = useState(()=>({ids:expand&&only?Object.keys(SECTION_MODULE).filter(k=>only.includes(SECTION_MODULE[k])).concat(only):[],last:null}));
+  const isOpen = (id) => open.ids.includes(id);
+  const toggle = (id) => setOpen(o=>o.ids.includes(id)?{ids:o.ids.filter(x=>x!==id),last:null}:{ids:expand?[...o.ids,id]:[id],last:id});
+  useEffect(()=>{ if(print||!open.last) return; const el=document.querySelector(`[data-sec="${open.last}"]`); if(el) el.scrollIntoView({block:"start"}); },[open.last]);
   const S = ({id,title,children,intro=true,always}) => !always&&only&&!only.includes(SECTION_MODULE[id]||id) ? null
     : print ? (<div className="manual-section"><h2>{title}</h2><div>{intro&&<ModuleIntro id={SECTION_MODULE[id]||id}/>}{children}</div></div>)
-    : (<div className="manual-section" data-sec={id}><h2 onClick={()=>toggle(id)} style={{cursor:"pointer"}}>{title} {openSection===id?"▼":"▶"}</h2>{openSection===id&&<div>{intro&&<ModuleIntro id={SECTION_MODULE[id]||id}/>}{children}</div>}</div>);
+    : (<div className="manual-section" data-sec={id}><h2 onClick={()=>toggle(id)} style={{cursor:"pointer"}}>{title} {isOpen(id)?"▼":"▶"}</h2>{isOpen(id)&&<div>{intro&&<ModuleIntro id={SECTION_MODULE[id]||id}/>}{children}</div>}</div>);
   const shown = MODULES_LIST.filter(m=>!only||only.includes(m.id));
   return (<MANUAL.Print.Provider value={!!print}><div className="manual-page-content">
     {!print&&<><h1 className="manual-title">📖 BOMB DEFUSAL MANUAL</h1><p className="manual-subtitle">CLASSIFIED — For Experts Only · Tap a section to expand</p></>}
@@ -1123,12 +1133,14 @@ const MISSIONS = [
   { id:"m17", name:"Just Maps",        timer:300, modules:["worldTour"] },
   { id:"m4",  name:"First Bomb",       timer:300, modules:["colorWires","monsterLab"] },
   { id:"m18", name:"Good Morning",     timer:300, modules:["dayOrder","greetingDoor","timeLockOne"] },
+  { id:"m25", name:"Cookie Jar",       timer:300, modules:["weekOrder","greetingDoor","cookieThiefQuick"] },
   { id:"m5",  name:"Who Is It?",       timer:300, modules:["userName","colorWires","guessWho"] },
   { id:"m19", name:"Who's There?",     timer:300, modules:["greetingDoor3","guessWho","lineup"] },
   { id:"m6",  name:"Snack Time",       timer:300, modules:["symbolKeypad","monsterLab","vendingMachine"] },
   { id:"m16", name:"Tick Tock",        timer:420, modules:["userName","vendingMachine","timeLockTwo"] },
   { id:"m20", name:"Time Bomb",        timer:480, modules:["greetingDoor5","timeLockTwo","timeLock"] },
   { id:"m21", name:"Spy Trip",         timer:420, modules:["lineup","wordButtons","worldTourBlank"] },
+  { id:"m26", name:"Who Ate It?",      timer:420, modules:["weekOrder","numberKeypad","cookieThiefEasy"] },
   { id:"m7",  name:"Number Day",       timer:420, modules:["numberKeypad","teenCode","sliders","bigButton"] },
   { id:"m8",  name:"Family Day",       timer:420, modules:["wordButtons","guessWho","familyPhoto"] },
   { id:"m22", name:"Busy Week",        timer:480, modules:["dayOrder","busyWeek","meetUp"] },
@@ -1136,11 +1148,14 @@ const MISSIONS = [
   { id:"m9",  name:"Lunch Time",       timer:420, modules:["vendingMachine","giftShop","lunchRush"] },
   { id:"m10", name:"School Day",       timer:420, modules:["memory","messyDesk","schoolBell"] },
   { id:"m24", name:"Twins",            timer:420, modules:["symbolPanel","teenCodeTwins","moodPlugs"] },
+  { id:"m27", name:"Cookie Case",      timer:480, modules:["colorSwitchboard","combinationLock","cookieThief"] },
   { id:"m11", name:"Rainy Day",        timer:420, modules:["crackTheCode","colorSwitchboard","weatherWardrobe"] },
   { id:"m12", name:"City Trip",        timer:420, modules:["combinationLock","worldClock","ticketMachine"] },
+  { id:"m28", name:"Shopping Day",     timer:600, modules:["moodPlugs","weatherWardrobe","giftShopList"] },
   { id:"m13", name:"Night House",      timer:600, modules:["symbolPanel","moodPlugs","midnightSnack"] },
   { id:"m14", name:"Monster Hospital", timer:600, modules:["monsterLab","mysteryGuest","monsterClinic"] },
   { id:"m15", name:"The Big One",      timer:600, modules:["schoolBell","giftShop","ticketMachine","animalRace"] },
+  { id:"m29", name:"Liar, Liar",       timer:600, modules:["mysteryGuest","giftShopList","cookieThiefLiar"] },
 ].map((m,i)=>({...m,num:i+1,modules:m.modules.filter(id=>MODULES_LIST.some(x=>x.id===id))}));
 
 const TEAMS = [["🐯","TIGERS"],["🦁","LIONS"],["🐵","MONKEYS"],["🐻","BEARS"],["🐰","RABBITS"],["🐶","DOGS"],["🐱","CATS"],["🐦","BIRDS"],["🐟","FISH"],["🐘","ELEPHANTS"],["🐴","HORSES"],["🐸","FROGS"]];
@@ -1538,7 +1553,7 @@ function App(){
       @keyframes bgPulse{0%,100%{transform:scale(1);opacity:0.5;}50%{transform:scale(1.3);opacity:0.3;}}
       @media(max-width:768px){.game-title{font-size:2rem;}.bomb-icon{font-size:5rem;}.bomb-header{flex-direction:column;text-align:center;}.timer-display{font-size:2rem;}.modules-grid,.modules-grid.few{grid-template-columns:1fr;}.manual-overlay{width:100%;}.menu-btn{padding:0.8rem 2rem;font-size:0.9rem;}.settings-panel{margin:1rem;padding:1.5rem;}}
     `}</style>
-    {screen==="menu"&&(<div className="menu-screen"><div className="bomb-icon">💣</div><h1 className="game-title">ESL BOMB SQUAD</h1><p className="game-subtitle">Communication Under Pressure</p>{TEST_MODE&&<p style={{color:"#f1c40f",marginTop:"-2rem",marginBottom:"2rem",letterSpacing:"3px"}}>TEST MODE</p>}<div className="menu-buttons"><button className="team-btn" onClick={nextTeam}>TEAM: {team[0]} {team[1]} <span>tap to change</span></button><button className="menu-btn primary" onClick={()=>setScreen("missions")}>🎯 MISSIONS</button><a className="menu-btn tertiary htp-btn" href="tutorial.html">📘 HOW TO PLAY · 怎麼玩</a><button className="menu-btn secondary" onClick={()=>{setManualOnly(null);setScreen("manual-only");}}>📖 EXPERT MANUAL</button><button className="menu-btn tertiary" onClick={()=>setScreen("settings")}>🛠 FREE PLAY</button><button className="menu-btn tertiary" onClick={()=>setShowQR(true)}>📱 SHOW QR CODE</button></div><p className="version-tag">v{MANUAL.VERSION} · MANUAL CODE {getManualCode()}</p>{showQR&&<GameQR onClose={()=>setShowQR(false)}/>}</div>)}
+    {screen==="menu"&&(<div className="menu-screen"><div className="bomb-icon">💣</div><h1 className="game-title">ESL BOMB SQUAD</h1><p className="game-subtitle">Communication Under Pressure</p>{TEST_MODE&&<p style={{color:"#f1c40f",marginTop:"-2rem",marginBottom:"2rem",letterSpacing:"3px"}}>TEST MODE</p>}<div className="menu-buttons"><a className="menu-btn tertiary htp-btn" href="tutorial.html">📘 HOW TO PLAY · 怎麼玩</a><button className="menu-btn tertiary" onClick={()=>{SFX.unlock();setScreen("walkthrough");}}>🧭 WALK-THROUGH · 新手教學</button><button className="team-btn" onClick={nextTeam}>TEAM: {team[0]} {team[1]} <span>tap to change</span></button><button className="menu-btn primary" onClick={()=>setScreen("missions")}>🎯 MISSIONS</button><button className="menu-btn secondary" onClick={()=>{setManualOnly(null);setScreen("manual-only");}}>📖 EXPERT MANUAL</button><button className="menu-btn tertiary" onClick={()=>setScreen("settings")}>🛠 FREE PLAY</button><button className="menu-btn tertiary" onClick={()=>setShowQR(true)}>📱 SHOW QR CODE</button></div><p className="version-tag">v{MANUAL.VERSION} · MANUAL CODE {getManualCode()}</p>{showQR&&<GameQR onClose={()=>setShowQR(false)}/>}</div>)}
     {screen==="missions"&&(<div><button className="back-btn" onClick={()=>setScreen("menu")}><span className="back-arrow">←</span><span><span className="back-en">Back</span><span className="back-zh">返回</span></span></button><MissionSelect progress={progress} fun={fun} setFun={setFun} onPick={m=>startGame({mission:m,fun})}/></div>)}
     {screen==="settings"&&(<div><button className="back-btn" onClick={()=>setScreen("menu")}><span className="back-arrow">←</span><span><span className="back-en">Back</span><span className="back-zh">返回</span></span></button><SettingsPanel onStartGame={startGame} fun={fun} setFun={setFun}/></div>)}
     {screen==="playing"&&config&&(<div className="game-layout"><button className="back-btn" onClick={reset}><span className="back-arrow">←</span><span><span className="back-en">Quit</span><span className="back-zh">離開</span></span></button>{TEST_MODE&&<button className={`manual-toggle ${showManual?"active":""}`} onClick={()=>setShowManual(!showManual)}>{showManual?"✕ Close Manual":"📖 Manual (TEST)"}</button>}<BombComponent key={gameKey} config={config} team={team} onGameEnd={endGame}/>{TEST_MODE&&<div className={`manual-overlay ${showManual?"visible":""}`}><ExpertManual only={[...new Set(config.modules.map(m=>m.baseId))]}/></div>}</div>)}
@@ -1546,14 +1561,19 @@ function App(){
       <button className="print-btn" onClick={()=>printManual(manualOnly&&manualOnly.label)}>🖨 PRINT / SAVE PDF</button>
       <div className="manual-filter"><span>SHOW:</span><button className={!manualOnly?"active":""} onClick={()=>setManualOnly(null)}>ALL</button>{manualOnly&&!manualOnly.label.startsWith("MISSION")&&<button className="active">{manualOnly.label}</button>}{MISSIONS.map(m=>(<button key={m.id} className={manualOnly&&manualOnly.label===`MISSION ${m.num}`?"active":""} onClick={()=>setManualOnly({label:`MISSION ${m.num}`,ids:m.modules})}>{m.num}</button>))}{manualOnly&&manualOnly.label.startsWith("MISSION")&&<em>{manualOnly.label}: {MISSIONS[Number(manualOnly.label.slice(8))-1].name}</em>}</div>
       <p className="manual-stamp">v{MANUAL.VERSION} · MANUAL CODE {getManualCode()}</p>
-      <ExpertManual key={manualOnly?manualOnly.label:"all"} only={manualOnly?manualOnly.ids:null}/></div>
+      <ExpertManual key={manualOnly?manualOnly.label:"all"} only={manualOnly?manualOnly.ids:null} expand={!!manualOnly}/></div>
       <PrintManual only={manualOnly?manualOnly.ids:null} label={manualOnly?manualOnly.label:null}/></div>)}
+    {screen==="walkthrough"&&window.Walkthrough&&<window.Walkthrough team={team} onMenu={reset} onMissions={()=>setScreen("missions")}/>}
     {screen==="result"&&gameResult&&config&&<ResultsScreen result={gameResult.result} best={gameResult.best} isNewBest={gameResult.isNewBest} config={config} team={team} onReplay={()=>{SFX.unlock();startGame(config.spec);}} onSwap={()=>openManualFor(config)} onNext={nextMission?()=>startGame({mission:nextMission,fun:config.fun}):null} onMenu={reset}/>}
   </div>);
 }
 
+/* The walk-through tutorial (walkthrough.jsx) uses the real modules and the real manual through this. */
+window.GAME = { ColorWiresModule, MonsterLabModule, ExpertManual, getManualCode, MISSIONS, BOMB_COLORS, batterySrc, BATTERY_CANVAS, stickerSrc, SFX, starsFor };
 getManualCode(); // work the code out once, before the first render (it renders the paper manual off-screen)
 ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
 </script>
+<!-- The walk-through tutorial: runs after the game script above, which hands it the real modules (window.GAME). -->
+<script type="text/babel" src="walkthrough.jsx"></script>
 </body>
 </html>

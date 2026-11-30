@@ -267,8 +267,10 @@
   };
 
   /* --- Defuser --- */
-  const makeModule = (version) => ({ onSuccess, onStrike }) => {
-    const [plane] = useState(() => { const c = Object.keys(PLANES); return c[Math.floor(Math.random() * c.length)]; });
+  // `preset` (a plane color) and `onStep` (called with how many places are right so far) are for the
+  // walk-through tutorial only. The game never passes them.
+  const makeModule = (version) => ({ onSuccess, onStrike, preset, onStep }) => {
+    const [plane] = useState(() => { const c = Object.keys(PLANES); return preset && PLANES[preset] ? preset : c[Math.floor(Math.random() * c.length)]; });
     const list = LISTS[version][plane];
     const [route, setRoute] = useState([]);           // the right places so far: [{ id, x, y }]
     const [mark, setMark] = useState(null);
@@ -281,12 +283,12 @@
       const at = pt || { x: X(BY_ID[id].at[0]), y: Y(BY_ID[id].at[1]) + (BY_ID[id].label.length * 5) };
       clearTimeout(timer.current);
       if (id === list[route.length]) {
-        chime(true); const next = [...route, { id, ...at }]; setRoute(next); setMark({ id, ok: true });
+        chime(true); const next = [...route, { id, ...at }]; setRoute(next); setMark({ id, ok: true }); if (onStep) onStep(next.length);
         if (next.length === list.length) { setPhase("won"); onSuccess(); return; }
         timer.current = setTimeout(() => setMark(null), 500);
       } else {
         chime(false); onStrike(); setMark({ id, ok: false }); setPhase("shake");
-        timer.current = setTimeout(() => { setRoute([]); setMark(null); setPhase("play"); }, 900);
+        timer.current = setTimeout(() => { setRoute([]); setMark(null); setPhase("play"); if (onStep) onStep(0); }, 900);
       }
     };
     return (<div className="module-content wt"><h3>✈️ WORLD TOUR{version === "blank" ? ": BLANK MAP" : ""}</h3>

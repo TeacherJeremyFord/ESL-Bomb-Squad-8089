@@ -279,12 +279,13 @@
 
   const makeManual = (lv) => () => {
     const print = React.useContext(MANUAL.Print);
-    const [entry, setEntry] = useState(""), [c, setC] = useState(null);
+    const [entry, setEntry] = useState(""), [c, setC] = useState(null), [miss, setMiss] = useState("");
     if (print) return (<div>{ASK}<Rules lv={lv} />{MANUAL.codebook(ID[lv]).map((n) => <Case key={n} c={caseFor(lv, n)} />)}</div>);
-    const show = () => { const n = parseInt(entry, 10); if (MANUAL.codebook(ID[lv]).includes(n)) setC(caseFor(lv, n)); else setC(null); };
+    const show = () => { const n = parseInt(entry, 10); const ok = MANUAL.codebook(ID[lv]).includes(n); setC(ok ? caseFor(lv, n) : null); setMiss(ok || !entry ? "" : entry); };
     return (<div>{ASK}
       <div className="lr-start"><input inputMode="numeric" maxLength={4} value={entry} onChange={(e) => setEntry(e.target.value.replace(/\D/g, ""))} placeholder="0000" /><button onClick={show}>SHOW</button></div>
       {c && <Case c={c} />}
+      {miss && <div className="ct-miss"><p>There is no case {miss}. Ask again: "What is the case number?"</p><MANUAL.Ask>「案件號碼是多少？」</MANUAL.Ask></div>}
       <Rules lv={lv} />
       {lv >= 3 && <p className="ct-tip">Tip: draw the house on paper, and write the names in the rooms.</p>}
     </div>);
@@ -313,6 +314,8 @@
     .ct-ask{font-family:'Orbitron',sans-serif;color:#fff;text-align:center;margin:8px 0 2px;letter-spacing:1px;}
     .ct-case p{font-size:1.1rem;}
     .ct-tip{font-style:italic;color:#aaa;}
+    .ct-miss{background:#3a1414;border:1px solid #c04040;border-radius:4px;padding:6px 10px;margin:6px 0;}
+    .ct-miss p{color:#ffb0b0;font-size:1.05rem;margin:0;}
   `;
   document.head.appendChild(css);
 
