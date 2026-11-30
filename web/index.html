@@ -12,6 +12,7 @@
 <script src="vocab-260.js"></script>
 <script src="appendix.js"></script>
 <script src="pixel.js"></script>
+<script src="away.js"></script>
 <script src="sprites/monster.js"></script>
 <script src="sprites/people.js"></script>
 <script src="sprites/food.js"></script>
@@ -1165,6 +1166,17 @@ const STORE = {
   get:(k,d)=>{try{const v=localStorage.getItem("eslbomb-"+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
   set:(k,v)=>{try{localStorage.setItem("eslbomb-"+k,JSON.stringify(v));}catch(e){}},
 };
+/* Tab-away log: how often, and how long, students left the game during each bomb (away.js). There is no teacher view
+   and no server, so it stays on this device: the results screen shows it, and the menu's TAB-AWAY LOG lists the last
+   50 bombs. "away-current" is the bomb in progress, kept up to date, so a bomb left by Quit, a reload or a closed tab
+   still goes into the log (win: null). */
+const AwayLog = {
+  list:()=>STORE.get("away-log",[]),
+  add:(e)=>STORE.set("away-log",[...AwayLog.list(),e].slice(-50)),
+  finishInterrupted:()=>{const c=STORE.get("away-current",null);if(c){AwayLog.add(c);STORE.set("away-current",null);}},
+  clear:()=>STORE.set("away-log",[]),
+};
+AwayLog.finishInterrupted();
 /* 2026-11-18: two single-module missions were added at the front, so every old mission moved up by two
    (m1→m3 … m12→m14). Move stars saved under the old ids once, so they stay with the same mission. */
 /* 2026-11-19: "Just Clocks" went in as mission 2, so m2…m14 moved up by one (m2→m3 … m14→m15). */
@@ -1275,10 +1287,17 @@ const BombComponent = ({config,team,onGameEnd}) => {
   useEffect(()=>{if(gameStatus!=="playing")return;const t=setInterval(()=>setTimeLeft(p=>{if(p<=1){setGameStatus("lost");return 0;}return p-1;}),1000/speed);return()=>clearInterval(t);},[gameStatus,speed]);
   useEffect(()=>{if(gameStatus==="playing"&&timeLeft>0&&timeLeft<config.timer)SFX.tick(timeLeft,1/speed);},[timeLeft]);
   useEffect(()=>{if(completed.length===config.modules.length&&config.modules.length>0&&gameStatus==="playing")setGameStatus("won");},[completed,config.modules.length,gameStatus]);
+  /* Tab-away log for this bomb: counted from the countdown, kept as "away-current" while it lasts (see AwayLog). */
+  const awayDone=useRef(false);
+  const awayEntry=(win)=>({at:Date.now(),team:team?`${team[0]} ${team[1]}`:"",mission:config.mission?`${config.mission.num}: ${config.mission.name}`:"Free play",win,...window.awayWatcher.log()});
+  useEffect(()=>{const w=window.awayWatcher;w.reset();const keep=()=>{if(!awayDone.current)STORE.set("away-current",awayEntry(null));};keep();
+    const t=setInterval(keep,5000);window.addEventListener("pagehide",keep);const off=w.onChange(keep);
+    return()=>{clearInterval(t);window.removeEventListener("pagehide",keep);off();keep();AwayLog.finishInterrupted();};},[]);
   const stats=useRef({}); /* per module: {strikes, solved} for the results screen */
   const stat=(id)=>stats.current[id]||(stats.current[id]={strikes:0,solved:false});
   useEffect(()=>{if(gameStatus!=="won"&&gameStatus!=="lost")return;const win=gameStatus==="won";if(win)SFX.win();else SFX.boom();
-    onGameEnd({win,reason:win?null:strikes>=maxStrikes?"strikes":"time",timeLeft,timer:config.timer,strikes,funStrikes:stat("fun").strikes,modules:config.modules.map(m=>({name:m.name,...stat(m.id)}))});},[gameStatus]);
+    const away=awayEntry(win);awayDone.current=true;STORE.set("away-current",null);AwayLog.add(away);
+    onGameEnd({win,away:{count:away.count,ms:away.ms,longestMs:away.longestMs},reason:win?null:strikes>=maxStrikes?"strikes":"time",timeLeft,timer:config.timer,strikes,funStrikes:stat("fun").strikes,modules:config.modules.map(m=>({name:m.name,...stat(m.id)}))});},[gameStatus]);
   const finaleLocked=!!config.finaleId&&completed.length<config.modules.length-1;
   useEffect(()=>{if(config.finaleId&&!finaleLocked&&gameStatus==="playing")SFX.unlockFinale();},[finaleLocked]);
   const strikesRef=useRef(0); /* a ref, so a module holding an old copy of onStrike still counts correctly */
@@ -1298,6 +1317,20 @@ const BombComponent = ({config,team,onGameEnd}) => {
 /* QR code for the live public game (generated from GAME_URL, error correction M). Shown from the menu so a teacher can project it. */
 const GAME_URL = "https://teacherjeremyford.github.io/ESL-Bomb-Squad-8089/web/";
 const GameQR = ({onClose}) => (<div className="qr-overlay" onClick={onClose}><p className="qr-scan">SCAN TO PLAY</p><div className="qr-card"><svg className="qr-svg" shapeRendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" role="img" aria-label="QR code to play ESL Bomb Squad"><path stroke="#111" d="M2 2.5h7M12 2.5h1M14 2.5h1M16 2.5h1M19 2.5h2M24 2.5h1M28 2.5h7M2 3.5h1M8 3.5h1M10 3.5h1M14 3.5h3M20 3.5h1M22 3.5h1M24 3.5h1M26 3.5h1M28 3.5h1M34 3.5h1M2 4.5h1M4 4.5h3M8 4.5h1M10 4.5h3M14 4.5h2M17 4.5h2M20 4.5h1M23 4.5h2M26 4.5h1M28 4.5h1M30 4.5h3M34 4.5h1M2 5.5h1M4 5.5h3M8 5.5h1M10 5.5h2M13 5.5h1M18 5.5h4M25 5.5h2M28 5.5h1M30 5.5h3M34 5.5h1M2 6.5h1M4 6.5h3M8 6.5h1M11 6.5h1M14 6.5h2M17 6.5h1M21 6.5h1M23 6.5h4M28 6.5h1M30 6.5h3M34 6.5h1M2 7.5h1M8 7.5h1M12 7.5h2M18 7.5h2M24 7.5h1M26 7.5h1M28 7.5h1M34 7.5h1M2 8.5h7M10 8.5h1M12 8.5h1M14 8.5h1M16 8.5h1M18 8.5h1M20 8.5h1M22 8.5h1M24 8.5h1M26 8.5h1M28 8.5h7M10 9.5h1M12 9.5h3M17 9.5h2M20 9.5h1M24 9.5h3M2 10.5h1M8 10.5h1M10 10.5h1M15 10.5h2M18 10.5h2M21 10.5h2M24 10.5h1M26 10.5h3M31 10.5h3M2 11.5h1M7 11.5h1M9 11.5h1M11 11.5h2M14 11.5h1M17 11.5h1M19 11.5h3M25 11.5h1M30 11.5h3M4 12.5h1M6 12.5h4M12 12.5h2M17 12.5h2M20 12.5h1M22 12.5h1M27 12.5h2M30 12.5h1M32 12.5h2M4 13.5h2M11 13.5h1M13 13.5h1M16 13.5h1M20 13.5h1M22 13.5h1M24 13.5h3M29 13.5h4M34 13.5h1M2 14.5h1M4 14.5h1M7 14.5h2M10 14.5h1M15 14.5h2M18 14.5h1M20 14.5h1M25 14.5h6M2 15.5h2M5 15.5h1M9 15.5h2M14 15.5h1M16 15.5h2M19 15.5h1M21 15.5h1M24 15.5h2M28 15.5h2M33 15.5h2M2 16.5h2M5 16.5h1M7 16.5h2M10 16.5h1M17 16.5h1M19 16.5h1M22 16.5h1M27 16.5h2M30 16.5h4M2 17.5h1M4 17.5h1M10 17.5h1M12 17.5h3M17 17.5h2M24 17.5h1M27 17.5h1M30 17.5h3M34 17.5h1M3 18.5h4M8 18.5h1M10 18.5h2M13 18.5h1M16 18.5h2M19 18.5h1M21 18.5h1M24 18.5h4M29 18.5h2M34 18.5h1M3 19.5h1M7 19.5h1M10 19.5h2M13 19.5h7M21 19.5h2M25 19.5h1M27 19.5h2M31 19.5h2M34 19.5h1M2 20.5h1M4 20.5h1M8 20.5h3M13 20.5h1M16 20.5h2M19 20.5h3M23 20.5h3M29 20.5h1M31 20.5h4M3 21.5h4M9 21.5h1M11 21.5h3M17 21.5h2M22 21.5h1M24 21.5h1M26 21.5h2M30 21.5h3M34 21.5h1M2 22.5h1M5 22.5h5M14 22.5h4M19 22.5h2M24 22.5h1M26 22.5h2M31 22.5h1M2 23.5h1M4 23.5h1M7 23.5h1M9 23.5h1M12 23.5h3M16 23.5h2M20 23.5h4M25 23.5h1M28 23.5h4M2 24.5h1M4 24.5h1M6 24.5h3M10 24.5h1M15 24.5h1M17 24.5h4M27 24.5h1M31 24.5h1M33 24.5h1M2 25.5h1M5 25.5h2M13 25.5h1M15 25.5h2M18 25.5h1M20 25.5h1M22 25.5h1M25 25.5h1M29 25.5h1M32 25.5h1M2 26.5h5M8 26.5h1M10 26.5h2M13 26.5h2M17 26.5h2M21 26.5h2M26 26.5h6M10 27.5h1M12 27.5h1M14 27.5h1M17 27.5h6M26 27.5h1M30 27.5h1M32 27.5h1M34 27.5h1M2 28.5h7M11 28.5h3M15 28.5h3M19 28.5h1M23 28.5h4M28 28.5h1M30 28.5h1M32 28.5h2M2 29.5h1M8 29.5h1M11 29.5h2M14 29.5h2M17 29.5h1M21 29.5h2M25 29.5h2M30 29.5h5M2 30.5h1M4 30.5h3M8 30.5h1M14 30.5h2M19 30.5h1M24 30.5h1M26 30.5h6M33 30.5h1M2 31.5h1M4 31.5h3M8 31.5h1M11 31.5h1M13 31.5h1M15 31.5h4M21 31.5h2M25 31.5h3M29 31.5h3M33 31.5h2M2 32.5h1M4 32.5h3M8 32.5h1M13 32.5h1M17 32.5h1M19 32.5h1M21 32.5h1M23 32.5h1M26 32.5h2M29 32.5h2M33 32.5h2M2 33.5h1M8 33.5h1M11 33.5h2M16 33.5h3M20 33.5h1M24 33.5h1M29 33.5h4M2 34.5h7M10 34.5h1M13 34.5h1M15 34.5h1M17 34.5h1M19 34.5h2M22 34.5h1M24 34.5h3M28 34.5h2M32 34.5h2"/></svg></div><p className="qr-url">{GAME_URL}</p><button className="menu-btn tertiary" onClick={onClose}>CLOSE</button></div>);
+const AwayRow = ({away}) => (<div className={`away-row ${away.count?"left":"stayed"}`}>{away.count
+  ?<>🙈 Left the game {away.count} {away.count===1?"time":"times"} <em>({awayTime(away.ms)} in all{away.count>1?`, longest ${awayTime(away.longestMs)}`:""})</em><span className="away-zh" lang="zh-Hant">離開遊戲 {away.count} 次</span></>
+  :<>✅ Stayed in the game the whole time <span className="away-zh" lang="zh-Hant">全程都在遊戲中</span></>}</div>);
+/* The tab-away log on this device, newest first (from the menu). */
+const AwayLogScreen = () => {
+  const [list,setList]=useState(()=>AwayLog.list().slice().reverse());const [sure,setSure]=useState(false);
+  const when=(t)=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;};
+  return (<div className="settings-panel away-log" style={{maxWidth:"760px"}}><h2>📋 TAB-AWAY LOG</h2>
+    <p className="pool-note">Each bomb played on this device: how many times the player left the game (another tab, app or window) for 2 seconds or more, and for how long. The last 50 bombs are kept.</p>
+    {list.length===0?<p className="pool-note">Nothing yet.</p>:<table><thead><tr><th>When</th><th>Team</th><th>Mission</th><th>Result</th><th>Left</th><th>Time away</th></tr></thead>
+      <tbody>{list.map((e,i)=>(<tr key={i} className={e.count?"left":""}><td>{when(e.at)}</td><td>{e.team}</td><td>{e.mission}</td><td>{e.win==null?"Quit":e.win?"Defused":"Boom"}</td><td>{e.count?`${e.count}×`:"–"}</td><td>{e.count?awayTime(e.ms):""}</td></tr>))}</tbody></table>}
+    {list.length>0&&<button className="timer-btn" style={{marginTop:"1rem"}} onClick={()=>{if(!sure){setSure(true);return;}AwayLog.clear();setList([]);setSure(false);}}>{sure?"Tap again to clear the log":"Clear the log"}</button>}
+  </div>);
+};
 const ResultsScreen = ({result,config,team,best,isNewBest,onReplay,onSwap,onNext,onMenu}) => {
   const stars=starsFor(result), need=fastTime(result.timer);
   useEffect(()=>{SFX.stars(stars);},[]);
@@ -1314,6 +1347,7 @@ const ResultsScreen = ({result,config,team,best,isNewBest,onReplay,onSwap,onNext
       <Row ok={result.win&&result.strikes<=1}>0 or 1 mistakes <em>(you: {result.strikes})</em></Row>
       <Row ok={result.win&&result.timeLeft>=need}>Time left {fmtTime(need)} or more <em>(you: {fmtTime(result.timeLeft)})</em></Row>
     </div>
+    {result.away&&<AwayRow away={result.away}/>}
     <div className="result-card">{result.modules.map((m,i)=>(<div key={i} className="mod-row"><span>{m.solved?"✅":"💣"}</span><span className="mod-name">{m.name}</span><span className="mod-x">{m.strikes>0?"❌".repeat(m.strikes):""}</span></div>))}{result.funStrikes>0&&<div className="mod-row"><span>🎲</span><span className="mod-name">Bomb Quiz</span><span className="mod-x">{"❌".repeat(result.funStrikes)}</span></div>}</div>
     <div className="result-buttons">
       {result.win&&onNext&&<button className="play-again-btn win" onClick={onNext}>NEXT MISSION ▶</button>}
@@ -1508,6 +1542,12 @@ function App(){
       @keyframes alarmShake{0%{transform:rotate(-7deg);}50%{transform:rotate(7deg);}100%{transform:rotate(-7deg);}}
       .fun-row{display:flex;align-items:center;gap:0.75rem;margin-top:1.5rem;color:#888;font-size:0.75rem;flex-wrap:wrap;}
       .version-tag{position:absolute;bottom:1rem;left:0;right:0;font-size:0.75rem;color:#888;letter-spacing:2px;}
+      .away-log-link{color:#888;}
+      .away-row{z-index:1;border-radius:8px;padding:0.6rem 1.25rem;margin:0.4rem 0;width:min(440px,92vw);text-align:left;border:1px solid #333;background:rgba(20,20,35,0.9);color:#9fd8a5;}
+      .away-row.left{background:rgba(120,50,0,0.85);border-color:#ff8800;color:#ffd9b0;font-weight:bold;}.away-row em{font-style:normal;font-weight:normal;font-size:0.85em;}
+      .away-zh{display:block;font-family:'Noto Sans TC',sans-serif;font-size:0.8em;opacity:0.8;font-weight:normal;}
+      .away-log table{width:100%;border-collapse:collapse;font-size:0.85rem;}.away-log th,.away-log td{padding:0.35rem 0.5rem;border-bottom:1px solid #333;text-align:left;}
+      .away-log th{color:#aaa;text-transform:uppercase;font-size:0.7rem;letter-spacing:1px;}.away-log tr.left td{color:#ffb060;}
       .manual-code-tag{font-size:0.65rem;color:#888;letter-spacing:1px;margin-top:0.15rem;}
       .print-btn{position:fixed;top:1rem;right:1rem;z-index:100;padding:0.5rem 1rem;border:1px solid #f1c40f;background:#f1c40f;color:#000;cursor:pointer;font-family:'Share Tech Mono',monospace;border-radius:4px;font-weight:bold;}
       .manual-stamp{text-align:center;font-size:0.75rem;color:#aaa;letter-spacing:2px;padding-bottom:0.5rem;}
@@ -1553,7 +1593,7 @@ function App(){
       @keyframes bgPulse{0%,100%{transform:scale(1);opacity:0.5;}50%{transform:scale(1.3);opacity:0.3;}}
       @media(max-width:768px){.game-title{font-size:2rem;}.bomb-icon{font-size:5rem;}.bomb-header{flex-direction:column;text-align:center;}.timer-display{font-size:2rem;}.modules-grid,.modules-grid.few{grid-template-columns:1fr;}.manual-overlay{width:100%;}.menu-btn{padding:0.8rem 2rem;font-size:0.9rem;}.settings-panel{margin:1rem;padding:1.5rem;}}
     `}</style>
-    {screen==="menu"&&(<div className="menu-screen"><div className="bomb-icon">💣</div><h1 className="game-title">ESL BOMB SQUAD</h1><p className="game-subtitle">Communication Under Pressure</p>{TEST_MODE&&<p style={{color:"#f1c40f",marginTop:"-2rem",marginBottom:"2rem",letterSpacing:"3px"}}>TEST MODE</p>}<div className="menu-buttons"><a className="menu-btn tertiary htp-btn" href="tutorial.html">📘 HOW TO PLAY · 怎麼玩</a><button className="menu-btn tertiary" onClick={()=>{SFX.unlock();setScreen("walkthrough");}}>🧭 WALK-THROUGH · 新手教學</button><button className="team-btn" onClick={nextTeam}>TEAM: {team[0]} {team[1]} <span>tap to change</span></button><button className="menu-btn primary" onClick={()=>setScreen("missions")}>🎯 MISSIONS</button><button className="menu-btn secondary" onClick={()=>{setManualOnly(null);setScreen("manual-only");}}>📖 EXPERT MANUAL</button><button className="menu-btn tertiary" onClick={()=>setScreen("settings")}>🛠 FREE PLAY</button><button className="menu-btn tertiary" onClick={()=>setShowQR(true)}>📱 SHOW QR CODE</button></div><p className="version-tag">v{MANUAL.VERSION} · MANUAL CODE {getManualCode()}</p>{showQR&&<GameQR onClose={()=>setShowQR(false)}/>}</div>)}
+    {screen==="menu"&&(<div className="menu-screen"><div className="bomb-icon">💣</div><h1 className="game-title">ESL BOMB SQUAD</h1><p className="game-subtitle">Communication Under Pressure</p>{TEST_MODE&&<p style={{color:"#f1c40f",marginTop:"-2rem",marginBottom:"2rem",letterSpacing:"3px"}}>TEST MODE</p>}<div className="menu-buttons"><a className="menu-btn tertiary htp-btn" href="tutorial.html">📘 HOW TO PLAY · 怎麼玩</a><button className="menu-btn tertiary" onClick={()=>{SFX.unlock();setScreen("walkthrough");}}>🧭 WALK-THROUGH · 新手教學</button><button className="team-btn" onClick={nextTeam}>TEAM: {team[0]} {team[1]} <span>tap to change</span></button><button className="menu-btn primary" onClick={()=>setScreen("missions")}>🎯 MISSIONS</button><button className="menu-btn secondary" onClick={()=>{setManualOnly(null);setScreen("manual-only");}}>📖 EXPERT MANUAL</button><button className="menu-btn tertiary" onClick={()=>setScreen("settings")}>🛠 FREE PLAY</button><button className="menu-btn tertiary" onClick={()=>setShowQR(true)}>📱 SHOW QR CODE</button></div><p className="version-tag">v{MANUAL.VERSION} · MANUAL CODE {getManualCode()} · <a href="#" className="away-log-link" onClick={(e)=>{e.preventDefault();setScreen("away-log");}}>TAB-AWAY LOG</a></p>{showQR&&<GameQR onClose={()=>setShowQR(false)}/>}</div>)}
     {screen==="missions"&&(<div><button className="back-btn" onClick={()=>setScreen("menu")}><span className="back-arrow">←</span><span><span className="back-en">Back</span><span className="back-zh">返回</span></span></button><MissionSelect progress={progress} fun={fun} setFun={setFun} onPick={m=>startGame({mission:m,fun})}/></div>)}
     {screen==="settings"&&(<div><button className="back-btn" onClick={()=>setScreen("menu")}><span className="back-arrow">←</span><span><span className="back-en">Back</span><span className="back-zh">返回</span></span></button><SettingsPanel onStartGame={startGame} fun={fun} setFun={setFun}/></div>)}
     {screen==="playing"&&config&&(<div className="game-layout"><button className="back-btn" onClick={reset}><span className="back-arrow">←</span><span><span className="back-en">Quit</span><span className="back-zh">離開</span></span></button>{TEST_MODE&&<button className={`manual-toggle ${showManual?"active":""}`} onClick={()=>setShowManual(!showManual)}>{showManual?"✕ Close Manual":"📖 Manual (TEST)"}</button>}<BombComponent key={gameKey} config={config} team={team} onGameEnd={endGame}/>{TEST_MODE&&<div className={`manual-overlay ${showManual?"visible":""}`}><ExpertManual only={[...new Set(config.modules.map(m=>m.baseId))]}/></div>}</div>)}
@@ -1563,6 +1603,7 @@ function App(){
       <p className="manual-stamp">v{MANUAL.VERSION} · MANUAL CODE {getManualCode()}</p>
       <ExpertManual key={manualOnly?manualOnly.label:"all"} only={manualOnly?manualOnly.ids:null} expand={!!manualOnly}/></div>
       <PrintManual only={manualOnly?manualOnly.ids:null} label={manualOnly?manualOnly.label:null}/></div>)}
+    {screen==="away-log"&&(<div><button className="back-btn" onClick={()=>setScreen("menu")}><span className="back-arrow">←</span><span><span className="back-en">Back</span><span className="back-zh">返回</span></span></button><AwayLogScreen/></div>)}
     {screen==="walkthrough"&&window.Walkthrough&&<window.Walkthrough team={team} onMenu={reset} onMissions={()=>setScreen("missions")}/>}
     {screen==="result"&&gameResult&&config&&<ResultsScreen result={gameResult.result} best={gameResult.best} isNewBest={gameResult.isNewBest} config={config} team={team} onReplay={()=>{SFX.unlock();startGame(config.spec);}} onSwap={()=>openManualFor(config)} onNext={nextMission?()=>startGame({mission:nextMission,fun:config.fun}):null} onMenu={reset}/>}
   </div>);
