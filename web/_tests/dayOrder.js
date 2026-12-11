@@ -2,6 +2,8 @@
   const T = EXTRA_MODULES.find(m => m.id === "dayOrder")._test, sleep = (ms) => new Promise(r => setTimeout(r, ms)), errs = [];
   for (let i = 0; i < 5000; i++) { const d = T.round().tray; if (d.length !== 6 || new Set(d).size !== 6 || T.isRight(d, T.WORDS)) errs.push("deal"); }
   HLOG(`5000 deals: ${errs.length} errors`);
+  const rot = (k) => T.WORDS.map((_, i) => T.WORDS[(k + i) % 6]);
+  HLOG(`loop: every turn right ${[0,1,2,3,4,5].every(k => T.isRight(rot(k), T.WORDS))}, MIDNIGHT first right ${T.isRight(rot(5), T.WORDS)}, reversed wrong ${!T.isRight([...T.WORDS].reverse(), T.WORDS)}, one swap wrong ${!T.isRight(["NOON","MORNING","AFTERNOON","EVENING","NIGHT","MIDNIGHT"], T.WORDS)}`);
   await sleep(300);
   const D = document.getElementById("d");
   const cardEl = (w) => [...D.querySelectorAll(".do-card")].find(c => c.textContent === w);

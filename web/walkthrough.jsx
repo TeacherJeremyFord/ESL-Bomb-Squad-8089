@@ -17,10 +17,10 @@
   const TOUR = (window.EXTRA_MODULES || []).find((m) => m.id === "worldTour");
 
   /* --- the fixed tutorial bombs --- */
-  const SERIAL = "KX482-B7R34";                 // last number 4: Monster Lab reads the skin color
+  const SERIAL = "KX482-B7R34";
   const BOMB = { color: "blue", batteries: 3, batteryTypes: ["AA", "AAA", "AA"], sticker: { name: "cat", kind: "animal" } };
   const WIRES = ["red", "blue", "blue"];         // 3 wires, rule 3: cut the last blue wire = the 3rd
-  const MONSTER = { color: "green", eyes: 2, arms: "furry" }; // last number 4 -> skin color: green = BLIP
+  const MONSTER = { color: "green", eyes: 2, arms: "furry" }; // rules 1-3 don't fit, rule 4: green skin = BLIP
   const PLANE = "green";
   const ROUTE = TOUR._test.LISTS.names[PLANE].map((id) => TOUR._test.BY_ID[id]);
   const SOLO_SERIAL = "TM305-H2P47";             // last number 7 (odd)
@@ -65,6 +65,9 @@
         zh: <><p>這裡有你的<b>隊伍和任務</b>、<b>序號</b>（Serial Number）和 <b>MANUAL CODE</b>（手冊代碼）。</p><p>專家常常會問序號。一個字母、一個數字慢慢唸：</p></>,
         en: <><p>Here are your <b>team and mission</b>, the <b>Serial Number</b>, and the <b>MANUAL CODE</b>.</p><p>The Expert often asks for the serial number. Say it slowly, one letter or number at a time:</p></>,
         say: [E("What is the serial number?", "序號是什麼？"), D(spell(SERIAL) + ".", "（一個一個唸）")] },
+      { stage: "bomb", part: 1, focus: "serial", ask: String(SERIAL.match(/\d(?=\D*$)/)[0]),
+        zh: <><p>有些規則要用序號裡的<b>最後一個數字</b>。</p><p>看序號，從最後面往前找：<b>字母不算</b>，要找<b>數字</b>（0–9）。最後一個數字是多少？打在下面：</p></>,
+        en: <><p>Some rules use the <b>last number</b> in the serial number.</p><p>Look at the serial number and start from the end: <b>letters don't count</b>, only <b>numbers</b> (0–9). What is the last number? Type it below:</p></> },
       { stage: "bomb", part: 1, focus: "plate",
         zh: <p><b>電池</b>和<b>貼紙</b>（一種動物或食物）。有些規則會用到它們。這個炸彈有三顆電池，貼紙是一隻貓。</p>,
         en: <p><b>Batteries</b> and a <b>sticker</b> (an animal or a food). Some rules use them. This bomb has three batteries, and the sticker is a cat.</p>,
@@ -99,19 +102,18 @@
         say: [D("Done! It's defused. Next module!", "好了！拆掉了。下一個！")] },
 
       /* Monster Lab */
-      { stage: "bomb", part: 1, focus: "serial", active: "monster",
-        zh: <><p>下一個是 <b>MONSTER LAB</b>：一隻怪獸和四個名字。</p><p>這一題要用到<b>序號</b>（Serial Number）。還記得嗎？它在炸彈的最上面，就是亮起來的地方。專家看不到它，所以你要唸給專家聽：</p></>,
-        en: <><p>Next: <b>MONSTER LAB</b>, a monster and four names.</p><p>This one needs the <b>serial number</b>. Remember? It's at the top of the bomb (lit up). The Expert can't see it, so you read it to the Expert:</p></>,
-        say: [D("The next module is Monster Lab.", "下一個模組是 Monster Lab。"), E("What is the serial number?", "序號是什麼？"), D(spell(SERIAL) + ".", "（一個一個唸）")] },
-      { stage: "bomb", part: 1, focus: "serial", active: "monster", ask: String(SERIAL.match(/\d(?=\D*$)/)[0]),
-        zh: <><p>專家的手冊說：先找序號裡的<b>最後一個數字</b>。</p><p>看序號，從最後面往前找：<b>字母不算</b>，要找<b>數字</b>（0–9）。最後一個數字是多少？打在下面：</p></>,
-        en: <><p>The Expert's manual says: first find the <b>last number</b> in the serial number.</p><p>Look at the serial number and start from the end: <b>letters don't count</b>, only <b>numbers</b> (0–9). What is the last number? Type it below:</p></> },
+      { stage: "bomb", part: 1, focus: "monster", active: "monster",
+        zh: <><p>下一個是 <b>MONSTER LAB</b>：一隻怪獸和四個名字。</p><p>答案要用到的東西都在怪獸身上：<b>眼睛</b>、<b>手臂</b>和<b>皮膚的顏色</b>。專家會問你：</p></>,
+        en: <><p>Next: <b>MONSTER LAB</b>, a monster and four names.</p><p>Everything the Expert needs is on the monster: the <b>eyes</b>, the <b>arms</b> and the <b>skin color</b>. The Expert asks you:</p></>,
+        say: [D("The next module is Monster Lab.", "下一個模組是 Monster Lab。"), E("How many eyes does the monster have? What kind of arms? What color is its skin?", "怪獸有幾隻眼睛？牠的手臂是哪一種？牠的皮膚是什麼顏色？"), D("Two eyes. Furry arms. Green skin.", "兩隻眼睛。毛毛的手臂。綠色的皮膚。")] },
       { stage: "bomb", part: 1, focus: "monster", active: "monster", wait: "monster",
-        zh: <><p>對！專家找序號裡的<b>最後一個數字</b>：KX482-B7R3<b>4</b> → <b>4</b>。</p><p>手冊說：3、4、5 → 看<b>皮膚的顏色</b>。綠色 = BLIP。</p></>,
-        en: <><p>Right! The Expert finds the <b>last number</b> in the serial number: KX482-B7R3<b>4</b> → <b>4</b>.</p><p>The manual says: 3, 4 or 5 → look at the <b>skin color</b>. Green = BLIP.</p></>,
-        say: [E("The last number is four. What color is its skin?", "最後一個數字是四。牠的皮膚是什麼顏色？"), D("Green.", "綠色。"), E("Green is BLIP. Press BLIP.", "綠色是 BLIP。按 BLIP。")],
+        zh: <><p>專家照順序看規則，第一條符合的就停：</p>
+          <ol className="tut-rules"><li>機器手臂和紫色皮膚？→ <b>不符合</b>。</li><li>一隻眼睛？→ 有兩隻，<b>不符合</b>。</li><li>觸手和橘色皮膚？→ <b>不符合</b>。</li><li>綠色皮膚？→ <b>符合！</b>綠色 = BLIP。</li></ol></>,
+        en: <><p>The Expert reads the rules in order and stops at the first one that fits:</p>
+          <ol className="tut-rules"><li>Robot arms and purple skin? → <b>No.</b></li><li>1 eye? → It has two. <b>No.</b></li><li>Tentacles and orange skin? → <b>No.</b></li><li>Green skin? → <b>Yes!</b> Green = BLIP.</li></ol></>,
+        say: [E("Green skin is BLIP. Press BLIP.", "綠色皮膚是 BLIP。按 BLIP。")],
         task: { zh: "按 BLIP。", en: "Press BLIP." },
-        strike: { zh: "不是那個名字。失誤 ❌！序號最後一個數字是 4 → 看皮膚顏色 → 綠色 = BLIP。", en: "Not that name. Strike ❌! The last number is 4 → skin color → green = BLIP." } },
+        strike: { zh: "不是那個名字。失誤 ❌！規則 1–3 不符合，規則 4：綠色皮膚 = BLIP。", en: "Not that name. Strike ❌! Rules 1–3 don't fit. Rule 4: green skin = BLIP." } },
       { stage: "bomb", part: 1, focus: "monster",
         zh: <p>✅ 拆好了！還剩一個模組。</p>, en: <p>✅ Defused! One module left.</p> },
 
@@ -320,7 +322,7 @@
         <TopBar team={team} label="TUTORIAL" serial={SERIAL} box={miss} bomb={BOMB} time={time} strikes={strikes} muted={muted} setMuted={setMuted} />
         <div data-tut="modules" className={`modules-grid ${block ? "tut-block" : ""}`}>
           <Box name="wires" lang={lang} done={done.wires} waiting={step.active !== "wires"}><G.ColorWiresModule serialNumber={SERIAL} bomb={BOMB} preset={WIRES} onSuccess={() => solved("wires", "wires")} onStrike={strike} /></Box>
-          <Box name="monster" lang={lang} done={done.monster} waiting={step.active !== "monster"}><G.MonsterLabModule serialNumber={SERIAL} bomb={BOMB} preset={MONSTER} onSuccess={() => solved("monster", "monster")} onStrike={strike} /></Box>
+          <Box name="monster" lang={lang} done={done.monster} waiting={step.active !== "monster"}><G.MonsterLabModule bomb={BOMB} preset={MONSTER} onSuccess={() => solved("monster", "monster")} onStrike={strike} /></Box>
           <Box name="tour" lang={lang} wide done={done.tour} waiting={step.active !== "tour"}><TOUR.Component preset={PLANE} onStep={setTourAt} onSuccess={() => solved("tour", "tour")} onStrike={strike} /></Box>
         </div>
       </div>)}

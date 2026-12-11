@@ -260,6 +260,7 @@
       <li><span lang="zh-Hant">做錯了，炸彈會搖晃，出現一個 ❌。這叫 <span class="en-word">STRIKE</span>。</span><span lang="en">A wrong move shakes the bomb and adds a ❌. That is a <span class="en-word">STRIKE</span>.</span></li>
       <li><span lang="zh-Hant">每次失誤，計時器會跑得<b>更快</b>：<span class="speed">⏩ ×1.25</span>，然後 <span class="speed">⏩ ×1.5</span>。</span><span lang="en">Each strike makes the clock run <b>faster</b>: <span class="speed">⏩ ×1.25</span>, then <span class="speed">⏩ ×1.5</span>.</span></li>
       <li><span lang="zh-Hant"><b>三次失誤</b>，或時間到了 → 💥 <b>BOOM!</b> 炸彈爆炸。</span><span lang="en"><b>Three strikes</b>, or the time runs out → 💥 <b>BOOM!</b></span></li>
+      <li><span lang="zh-Hant">教學任務比較嚴格：<b>任務 1、2 只有一次失誤</b>，<b>任務 3 兩次</b>。看炸彈上的 ⭕ 有幾個。</span><span lang="en">The tutorial missions are stricter: <b>Missions 1 and 2 = 1 strike</b>, <b>Mission 3 = 2 strikes</b>. Count the ⭕ on the bomb.</span></li>
     </ul>
     <div class="tip">
       <p lang="zh-Hant">💡 不確定的時候，<b>先問清楚再按</b>。慢一點比失誤好！</p>
@@ -350,35 +351,33 @@
       <div class="mhead"><span class="mnum">3</span><div><b>JUST MONSTERS</b><small>👾 MONSTER LAB</small></div></div>
       <h3><span lang="zh-Hant">💣 拆彈員看到的</span><span lang="en">💣 What the Defuser sees</span></h3>
       <div class="monmock"><span class="mon" data-px-monster="green,2,furry">👾</span><div class="btns"><span>ZORG</span><span>BLIP</span><span>FLOP</span><span>MEEP</span></div></div>
-      <p lang="zh-Hant">一隻怪獸和四個名字。按對的名字！這一題還要用到炸彈上方的<b>序號</b>（Serial Number）。</p>
-      <p lang="en">A monster and four names. Press the right name! This one also needs the <b>Serial Number</b> at the top of the bomb.</p>
+      <p lang="zh-Hant">一隻怪獸和四個名字。按對的名字！要用到的東西都在怪獸身上：眼睛、手臂和皮膚的顏色。</p>
+      <p lang="en">A monster and four names. Press the right name! Everything you need is on the monster: the eyes, the arms and the skin color.</p>
       <h3><span lang="zh-Hant">📖 專家手冊</span><span lang="en">📖 The Expert's manual</span></h3>
       <div class="manual">
         <p><strong>Ask:</strong> "How many eyes does the monster have?" "What kind of arms?" (tentacles, robot, or furry) "What color is its skin?" (purple, green, or orange)</p>
         <p class="zh" lang="zh-Hant">問：「怪獸有幾隻眼睛？」「牠的手臂是哪一種？」（觸手 tentacles、機器手臂 robot 或毛毛的 furry）「牠的皮膚是什麼顏色？」（紫色、綠色或橘色）</p>
-        <p><strong>Step 1:</strong> Find the <strong>last NUMBER</strong> in the serial number.</p>
-        <p class="zh" lang="zh-Hant">步驟 1：找出序號裡的<strong>最後一個數字</strong>。</p>
-        <p><strong>Step 2:</strong> Use the matching rule set below:</p>
-        <p class="zh" lang="zh-Hant">步驟 2：用下面對應的規則：</p>
-        <table><thead><tr><th>Last Digit<span class="zh" lang="zh-Hant">最後一個數字</span></th><th>Use This Feature<span class="zh" lang="zh-Hant">看哪個特徵</span></th><th>Lookup</th></tr></thead><tbody>
-          <tr><td>0, 1, 2</td><td>EYES <span class="zh" lang="zh-Hant">眼睛</span></td><td>1 eye=MEEP, 2=BLIP, 3=ZORG, 4=FLOP</td></tr>
-          <tr><td>3, 4, 5</td><td>SKIN COLOR <span class="zh" lang="zh-Hant">皮膚顏色</span></td><td>purple=ZORG, green=BLIP, orange=FLOP</td></tr>
-          <tr><td>6, 7</td><td>ARMS <span class="zh" lang="zh-Hant">手臂</span></td><td>tentacles=BLIP, robot=MEEP, furry=FLOP</td></tr>
-          <tr><td>8, 9</td><td>EYES (second list) <span class="zh" lang="zh-Hant">眼睛（第二個表）</span></td><td>1 eye=BLIP, 2=FLOP, 3=MEEP, 4=ZORG</td></tr>
-        </tbody></table>
-        <p><strong>Step 3:</strong> Tell the Defuser: "Press [monster name]."</p>
-        <p class="zh" lang="zh-Hant">步驟 3：告訴拆彈員：「Press [怪獸名字].」</p>
+        <p><strong>Read the rules in order. Stop at the first rule that fits:</strong></p>
+        <p class="zh" lang="zh-Hant">照順序看規則，第一條符合的就停：</p>
+        <p>1. If the monster has <strong>robot</strong> arms and <strong>purple</strong> skin → <strong>MEEP</strong>.</p>
+        <p>2. If the monster has <strong>1 eye</strong> → <strong>ZORG</strong>.</p>
+        <p>3. If the monster has <strong>tentacles</strong> and <strong>orange</strong> skin → <strong>FLOP</strong>.</p>
+        <p>4. If the monster has <strong>green</strong> skin → <strong>BLIP</strong>.</p>
+        <p>5. If the monster has <strong>furry</strong> arms → <strong>FLOP</strong>.</p>
+        <p>6. If no rule fits → <strong>MEEP</strong>.</p>
+        <p>Tell the Defuser: "Press [monster name]."</p>
+        <p class="zh" lang="zh-Hant">告訴拆彈員：「Press [怪獸名字].」</p>
       </div>
       <h3><span lang="zh-Hant">💬 對話範例</span><span lang="en">💬 Example</span></h3>
       <div class="talk">
-        <p class="e"><b>EXPERT</b> What is the serial number?</p>
-        <p class="d"><b>DEFUSER</b> K-X-four-eight-two, dash, B-seven-R-three-four.</p>
-        <p class="e"><b>EXPERT</b> The last number is four. What color is its skin?</p>
-        <p class="d"><b>DEFUSER</b> Green.</p>
-        <p class="e"><b>EXPERT</b> Green is BLIP. Press BLIP.</p>
+        <p class="e"><b>EXPERT</b> How many eyes does the monster have?</p>
+        <p class="d"><b>DEFUSER</b> Two.</p>
+        <p class="e"><b>EXPERT</b> What kind of arms? What color is its skin?</p>
+        <p class="d"><b>DEFUSER</b> Furry arms. Green skin.</p>
+        <p class="e"><b>EXPERT</b> Green skin is BLIP. Press BLIP.</p>
         <p class="d"><b>DEFUSER</b> BLIP! ✅</p>
-        <p class="why" lang="zh-Hant">序號 KX482-B7R34 的最後一個數字是 4 → 看皮膚顏色 → 綠色 = BLIP。</p>
-        <p class="why" lang="en">In KX482-B7R34 the last number is 4 → look at the skin color → green = BLIP.</p>
+        <p class="why" lang="zh-Hant">規則 1、2、3 都不符合（不是機器手臂、不是一隻眼睛、不是觸手）→ 規則 4：綠色皮膚 = BLIP。</p>
+        <p class="why" lang="en">Rules 1, 2 and 3 don't fit (no robot arms, not 1 eye, no tentacles) → rule 4: green skin = BLIP.</p>
       </div>
     </div>
     <div class="tip">

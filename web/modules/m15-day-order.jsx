@@ -1,12 +1,14 @@
 /* ===== M15 DAY ORDER (A1: parts of the day, in order) =====
  * Six word cards, shuffled: MORNING, NOON, AFTERNOON, EVENING, NIGHT, MIDNIGHT. Put them in the six slots,
- * top to bottom, and press CHECK. Right: defused. Wrong: STRIKE, and every card goes back, shuffled again.
+ * top to bottom, and press CHECK. The day is a loop: any card can be first (MIDNIGHT, MORNING…) as long as the
+ * rest follow in order, like cutting a deck of cards. Right: defused. Wrong: STRIKE, and every card goes back, shuffled again.
  * Drag a card to a slot (a full slot swaps), drag it back to the tray to take it out, or tap a card and
  * then tap a slot. Words only, no pictures: the word is the clue.
  * SOLO PUZZLE: the Defuser can do this alone. The manual says so and does not give the answer.
  *
  * The engine is shared: `window.ORDER_MODULE(cfg)` builds a module like this one from another word list
- * (M22 Week Order uses it). cfg = { id, name, title, words, difficulty, puzzle, Manual, given, vocab, uses, intro }.
+ * (M22 Week Order uses it). cfg = { id, name, title, words, difficulty, puzzle, Manual, given, loop, vocab, uses, intro }.
+ * `loop`: the words go round (Day Order), so every turn of the list is right, whichever word comes first.
  * `given` (default 0): how many words at the top come already placed and LOCKED (Week Order: MONDAY).
  */
 (() => {
@@ -24,10 +26,14 @@
   // a round: the answer (top to bottom) and the cards in the tray; the first `lock` words are already placed
   const round = () => {
     const answer = WORDS, loose = WORDS.slice(lock);
-    let d; do d = shuffle(loose); while (d.every((w, i) => w === loose[i])); // never deal the cards already in order
+    let d; do d = shuffle(loose); while (isRight(WORDS.slice(0, lock).concat(d), answer)); // never deal the cards already in order
     return { answer, tray: d };
   };
-  const isRight = (slots, answer) => slots.every((w, i) => w === answer[i]);
+  const isRight = (slots, answer) => {
+    if (!cfg.loop) return slots.every((w, i) => w === answer[i]);
+    const k = answer.indexOf(slots[0]); // start the list where the player started, then go round
+    return k >= 0 && slots.every((w, i) => w === answer[(k + i) % answer.length]);
+  };
 
   const Component = ({ onSuccess, onStrike }) => {
     const [rd, setRd] = useState(round);
@@ -125,6 +131,7 @@
     <p>The Defuser can do this one alone. <strong>No answer in the manual!</strong> You can still help: ask "What's next?"</p>
     <MANUAL.Ask>「下一個是什麼？」</MANUAL.Ask>
     <p>There are six cards: parts of the day. Put them in order, first to last. Then press CHECK.</p>
+    <p>Any card can be first. The day goes round and round: the next card is always the next part of the day.</p>
     <p>Wrong: <strong>STRIKE!</strong> The cards go back. Try again.</p>
   </div>);
 
@@ -162,9 +169,9 @@
   // Manual intro: the bilingual box at the top of the manual section (helpers: MANUAL.intro in web/manual-kit.js)
   const INTRO = {
     see: ["<b>Six word cards</b>: parts of the day. Six slots, 1 to 6, and a CHECK button.", "<b>六張字卡</b>：一天的時段。六個位置（1 到 6）和 CHECK 按鈕。"],
-    play: ["The Defuser puts the cards in order, first to last, and presses CHECK.", "拆彈員把卡片從最早排到最晚，然後按 CHECK。"],
+    play: ["The Defuser puts the cards in order, first to last, and presses CHECK. Any card can be first: the day goes round and round.", "拆彈員把卡片照順序排好，然後按 CHECK。哪一張放第一個都可以：一天是一圈一圈繞的。"],
     find: [MANUAL.intro.solo],
   };
   (window.EXTRA_MODULES = window.EXTRA_MODULES || []).push(make({ id: "dayOrder", name: "🌅 Day Order", title: "🌅 DAY ORDER",
-    words: ["MORNING", "NOON", "AFTERNOON", "EVENING", "NIGHT", "MIDNIGHT"], difficulty: "A1", vocab: VOCAB, uses: [], intro: INTRO, puzzle: 1, Manual }));
+    words: ["MORNING", "NOON", "AFTERNOON", "EVENING", "NIGHT", "MIDNIGHT"], loop: true, difficulty: "A1", vocab: VOCAB, uses: [], intro: INTRO, puzzle: 1, Manual }));
 })();
