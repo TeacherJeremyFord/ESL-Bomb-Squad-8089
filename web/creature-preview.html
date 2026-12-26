@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Creature Kit Preview</title>
+<style>body{background:#1a2333;color:#ddd;font:12px monospace;margin:16px}
+h4{margin:14px 0 6px;color:#f1c40f}.row{display:flex;flex-wrap:wrap;gap:8px}
+figure{margin:0;background:#0a1520;padding:6px;text-align:center}
+img{image-rendering:pixelated;width:240px}</style></head>
+<body><h3>Advanced Monster Lab: creature kit (each row changes one feature; everything else is the default)</h3><div id="s"></div>
+<script src="pixel.js"></script><script src="sprites/creature.js"></script>
+<script>
+const s=document.getElementById("s"), O=PX.creature.OPTIONS;
+const row=(title,recipes)=>s.insertAdjacentHTML("beforeend",`<h4>${title}</h4><div class="row">${recipes.map(([cap,r])=>`<figure><img src="${PX.creature(r)}"><figcaption>${cap}</figcaption></figure>`).join("")}</div>`);
+const only=new URLSearchParams(location.search).get("only");
+const slots=["covering","pattern","height","build","heads","headShape","eyes","eyeShape","eyeColor","nose","mouth","ears","horns","gills","wings","arms","armType","legs","feet","tail","color"];
+for(const k of slots) if(!only||only.split(",").includes(k)) row(k,O[k].map(v=>[String(v),{[k]:v}]));
+if(!only||only.includes("combo")){
+  row("wings + arms (angel / demon / birdman) and wings, no arms (bird)",[["feathers + wings + hands",{covering:"feathers",wings:true,color:"white",eyeColor:"blue"}],["skin + bat wings + hands",{wings:true,color:"red",horns:"horns",eyeColor:"yellow"}],["bird: feathers, wings, no arms, beak",{covering:"feathers",wings:true,arms:0,mouth:"beak",legs:2,feet:"handfeet",color:"blue"}],["scales + wings (dragon)",{covering:"scales",wings:true,tail:"long",color:"green",horns:"horns"}]]);
+  row("fish-like and others",[["fish: scales, gills, fins, fish tail, no legs",{covering:"scales",gills:true,armType:"fins",legs:0,tail:"fish",color:"orange",nose:false}],["fur + stripes + paws",{covering:"fur",pattern:"stripes",patternColor:"black",color:"orange",ears:"round"}],["spots + hooves + tall thin",{pattern:"spots",patternColor:"brown",color:"yellow",feet:"hooves",height:"tall",build:"thin",ears:"pointy",horns:"horns",legs:4}],["3 heads, triangle, 4 eyes",{heads:3,headShape:"triangle",eyes:4,eyeShape:"triangle",color:"purple"}]]);
+  let seed=11;const rnd=a=>a[(seed=(seed*9301+49297)%233280)%a.length];
+  row("random",Array.from({length:12},(_,i)=>{const r={seed:i+1};for(const k of slots)r[k]=rnd(O[k]);r.patternColor=rnd(O.patternColor);if(r.patternColor===r.color)r.pattern="none";return[`${r.covering} · ${r.heads}h ${r.eyes}e · ${r.arms}×${r.armType} · ${r.legs}×${r.feet}`,r];}));
+}
+</script></body></html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html translate="no" class="notranslate" lang="en">
+<head>
+<meta name="google" content="notranslate">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bomb Squad · Observer</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.4 system-ui, sans-serif; background: #0a0a12; color: #e8e8f0; }
+  main { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem; margin-bottom: 1rem; }
+  h1 { font-size: 1.3rem; margin: 0; }
+  h2 { font-size: 1rem; margin: 1.5rem 0 .5rem; color: #ffcc00; }
+  .dim { color: #99a; font-size: .85rem; }
+  a { color: #6cf; }
+  .pill { padding: .15rem .6rem; border-radius: 99px; border: 1px solid #445; font-size: .8rem; }
+  .pill.ok { border-color: #2a6; color: #5d9; } .pill.no { border-color: #a63; color: #fa6; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid #223; vertical-align: top; }
+  th { font-size: .75rem; color: #99a; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  tr.gone td { opacity: .45; }
+  tr.away td:first-child { box-shadow: inset 4px 0 #e33; }
+  .who b { font-weight: 600; } .who span { display: block; }
+  .flag { color: #ff7a7a; font-weight: 600; }
+  .clock { font-variant-numeric: tabular-nums; font-weight: 600; }
+  form, .box { background: #14141f; border: 1px solid #334; border-radius: 8px; padding: 1rem; max-width: 520px; }
+  label { display: block; font-size: .8rem; color: #99a; margin: .6rem 0 .2rem; }
+  input, select, textarea { width: 100%; padding: .5rem; font: inherit; background: #0b0b14; color: #fff; border: 1px solid #556; border-radius: 6px; }
+  button { font: inherit; padding: .5rem 1rem; margin-top: .8rem; border-radius: 6px; border: 1px solid #6cf; background: #123; color: #6cf; cursor: pointer; }
+  .tiles { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .tile { background: #14141f; border: 1px solid #334; border-radius: 8px; padding: .6rem .9rem; min-width: 7rem; }
+  .tile b { display: block; font-size: 1.5rem; }
+  .err { color: #ff7a7a; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>💣 Bomb Squad · Observer</h1><span id="level" class="pill"></span><span id="keeper" class="pill"></span><a href="./">The game</a></header>
+  <div id="login" hidden>
+    <form id="keyform"><p>This page is for the teacher and co-teachers.</p>
+      <label for="key">Key</label><input id="key" type="password" autocomplete="off">
+      <button type="submit">Log in</button> <span id="loginerr" class="err"></span>
+      <p class="dim">Or type your observer class, seat and name into the game's own “Who is playing?” boxes: the game brings you here.</p></form>
+  </div>
+  <div id="live" hidden>
+    <div class="tiles" id="tiles"></div>
+    <h2>Who is playing</h2>
+    <table><thead><tr><th>Student</th><th>Partner</th><th>Doing</th><th>Mission</th><th>Time</th><th>Mistakes</th><th>Modules</th><th>On screen?</th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="dim" id="empty" hidden>Nobody has typed in their class and seat yet.</p>
+    <p class="dim">A red edge = the student is on another tab, app or window right now. Gray = the device dropped out (kept for 10 minutes).</p>
+  </div>
+  <div id="machine" hidden>
+    <h2>This machine as the observer</h2>
+    <div class="box">
+      <p class="dim">This machine logs in to the public Bomb Squad server with the teacher key and keeps every bomb's record in <code id="mdir"></code>. Devices hold their records until it is there, so nothing is lost while it is off.</p>
+      <div id="mstate"></div>
+      <label for="mservers">Server addresses (one per line)</label><textarea id="mservers" rows="2" placeholder="https://esl-bomb-squad.onrender.com"></textarea>
+      <label for="mkey">Teacher key (leave empty to keep the one saved)</label><input id="mkey" type="password" autocomplete="off">
+      <label for="mauto">When</label><select id="mauto"><option value="off">Off</option><option value="school">School hours (Mon–Fri 7–17)</option><option value="always">Always</option></select>
+      <button id="msave" type="button">Save</button> <span id="mnote" class="dim"></span>
+    </div>
+    <h2>Add records from a file</h2>
+    <div class="box">
+      <p class="dim">A device that plays the GitHub copy of the game keeps its bombs itself: on that device, the menu's <b>MY RECORDS</b> → <b>Download records</b> saves a file. Pick those files here and every bomb in them goes into the same day files as above. A file added twice changes nothing.</p>
+      <input id="ifile" type="file" accept=".json,application/json" multiple>
+      <div id="inote" class="dim" style="margin-top:.6rem"></div>
+    </div>
+  </div>
+</main>
+<script src="server.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var param = new URLSearchParams(location.search).get("relay");
+  var server = (param || window.BOMB_SERVER || "").replace(/\/+$/, "");
+  var client = "obs" + Math.random().toString(36).slice(2, 10).padEnd(6, "x");
+  var ws = null, level = null, dash = null, skew = 0, refused = false;
+  function stored(k) { try { return JSON.parse(localStorage.getItem("eslbomb-" + k) || "null"); } catch (e) { return null; } }
+  function key() { try { return sessionStorage.getItem("eslbomb-observer-key") || ""; } catch (e) { return ""; } }
+
+  function connect() {
+    if (!server) { $("login").hidden = false; $("loginerr").textContent = "This copy of the game has no server."; return; }
+    var who = stored("who");
+    ws = new WebSocket(server + "/ws?client=" + client);
+    ws.onopen = function () { ws.send(JSON.stringify({ type: "observe", key: key(), login: who && who.me ? who.me : null })); };
+    ws.onmessage = function (e) {
+      var m; try { m = JSON.parse(e.data); } catch (err) { return; }
+      if (m.type === "refused") { refused = true; level = null; $("login").hidden = false; $("live").hidden = true; if (key()) $("loginerr").textContent = "That key was refused."; }
+      if (m.type === "observer") { refused = false; level = m.level; $("login").hidden = true; $("live").hidden = false; $("level").textContent = level === "records" ? "Teacher" : "Co-teacher (watch)"; }
+      if (m.type === "dash") { dash = m; skew = Date.now() - m.at; draw(); }
+    };
+    ws.onclose = function () { ws = null; if (!refused) setTimeout(connect, 3000); };
+  }
+  setInterval(function () { if (ws && ws.readyState === 1) ws.send('{"type":"ping"}'); }, 25000);
+  $("keyform").addEventListener("submit", function (e) {
+    e.preventDefault();
+    try { sessionStorage.setItem("eslbomb-observer-key", $("key").value.trim()); } catch (err) {}
+    $("loginerr").textContent = ""; refused = false;
+    if (ws) ws.close(); else connect();
+  });
+
+  var fmt = function (t) { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+  var label = function (p) { return p ? "<b>" + esc(p.classNo) + "-" + esc(p.seat) + "</b> " + esc(p.name) : ""; };
+  var SCREENS = { menu: "Menu", missions: "Choosing a mission", settings: "Free play setup", playing: "Defusing", result: "Results", manual: "Reading the manual", link: "Linking", walkthrough: "Walk-through", "away-log": "Menu" };
+  function draw() {
+    if (!dash) return;
+    $("keeper").textContent = dash.keeper ? "Records: the teacher's machine is listening" : "Records: waiting on the devices (teacher's machine not here)";
+    $("keeper").className = "pill " + (dash.keeper ? "ok" : "no");
+    var now = Date.now() - skew;
+    var list = dash.devices.filter(function (d) { return d.who || (d.status && d.status.bomb); });
+    /* the Expert's device shows its Defuser's bomb: linked devices share a code */
+    var bombs = {}; list.forEach(function (d) { var s = d.status; if (s && s.link && s.link.on && s.link.role === "bomb" && s.bomb) bombs[s.link.code] = d; });
+    list.sort(function (a, b) { var x = a.who ? a.who.me : null, y = b.who ? b.who.me : null; if (!x || !y) return x ? -1 : y ? 1 : 0;
+      return x.classNo.localeCompare(y.classNo, "en", { numeric: true }) || Number(x.seat) - Number(y.seat); });
+    var here = list.filter(function (d) { return !d.gone; });
+    $("tiles").innerHTML = [["Devices here", here.length], ["Defusing now", here.filter(function (d) { return d.status && d.status.bomb && d.status.bomb.status === "playing"; }).length],
+      ["On another screen", here.filter(function (d) { return d.status && d.status.away !== "here"; }).length], ["Dropped out", list.length - here.length]]
+      .map(function (t) { return '<div class="tile"><b>' + t[1] + "</b>" + t[0] + "</div>"; }).join("");
+    $("empty").hidden = list.length > 0;
+    $("rows").innerHTML = list.map(function (d) {
+      var s = d.status || {}, linked = s.link && s.link.on, expert = linked && s.link.role === "expert";
+      var other = linked ? list.filter(function (x) { return x !== d && x.status && x.status.link && x.status.link.code === s.link.code; })[0] : null;
+      var b = expert && bombs[s.link.code] ? bombs[s.link.code].status.bomb : s.bomb, from = expert && bombs[s.link.code] ? bombs[s.link.code].at : d.at;
+      var left = b ? (b.status === "playing" ? b.timeLeft - ((now - from) / 1000) * (b.speed || 1) : b.timeLeft) : null;
+      var doing = d.gone ? "Dropped out " + fmt((now - d.gone) / 1000) + " ago" : expert ? "Expert (linked manual)" : b && b.status === "won" ? "🎉 Defused" : b && b.status === "lost" ? "💥 Boom" : (SCREENS[s.screen] || "Menu") + (linked && s.link.role === "bomb" ? " (linked)" : "");
+      var partner = other && other.who ? label(other.who.me) + ' <span class="dim">linked</span>' : d.who && d.who.partner ? label(d.who.partner) : '<span class="dim">–</span>';
+      var away = d.gone ? "" : s.away === "hidden" ? '<span class="flag">🙈 Another tab or app</span>' : s.away === "blur" ? '<span class="flag">🙈 Another window</span>' : "✅";
+      return '<tr class="' + (d.gone ? "gone" : s.away && s.away !== "here" ? "away" : "") + '"><td class="who">' + (d.who ? label(d.who.me) : '<span class="dim">No name (' + esc(s.team || d.id) + ")</span>") + "</td><td>" + partner + "</td><td>" + esc(doing) + "</td><td>" +
+        (b ? esc(b.mission) : "") + '</td><td class="clock">' + (b ? fmt(left) : "") + "</td><td>" + (b ? "❌".repeat(b.strikes) + "⭕".repeat(Math.max(0, b.maxStrikes - b.strikes)) : "") + "</td><td>" +
+        (b ? b.solved + "/" + b.total + (b.now && b.status === "playing" && b.total > 1 ? ' <span class="dim">' + esc(b.now) + "</span>" : "") + (b.aways && !expert ? ' <span class="flag">left ' + b.aways + "×</span>" : "") : "") + "</td><td>" + away + "</td></tr>";
+    }).join("");
+  }
+  setInterval(draw, 1000);
+  connect();
+
+  /* The teacher's own machine: its observer's settings (this address answers only there). */
+  function machine(s) {
+    $("machine").hidden = false; $("mdir").textContent = s.records || "";
+    if (document.activeElement !== $("mservers")) $("mservers").value = (s.servers || []).join("\n");
+    if (document.activeElement !== $("mauto")) $("mauto").value = s.auto;
+    $("mstate").innerHTML = (s.watches || []).map(function (w) { return "<div>" + esc(w.server) + ": " + (w.connected ? '<span class="pill ok">logged in</span> ' + w.devices + " devices, " + w.got + " records since start" : '<span class="pill no">' + esc(w.error || (s.auto === "off" ? "off" : s.auto === "school" && !s.schoolHours ? "outside school hours" : "not connected")) + "</span>") + "</div>"; }).join("")
+      + '<div class="dim">' + (s.hasKey ? "A key is saved." : "No key yet.") + " Records kept since start: " + s.saved + ".</div>";
+  }
+  function poll() { fetch("api/observer").then(function (r) { return r.ok ? r.json() : null; }).then(function (s) { if (s && !s.error) { machine(s); setTimeout(poll, 5000); } }).catch(function () {}); }
+  $("msave").addEventListener("click", function () {
+    var body = { servers: $("mservers").value, auto: $("mauto").value }; if ($("mkey").value.trim()) body.key = $("mkey").value.trim();
+    fetch("api/observer/config", { method: "POST", body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (s) {
+      $("mnote").textContent = s.error || "Saved."; if (!s.error) { $("mkey").value = ""; machine(s); } });
+  });
+  $("ifile").addEventListener("change", function () {
+    var files = [].slice.call($("ifile").files || []), out = [];
+    $("inote").textContent = "Adding…";
+    (function next() {
+      var f = files.shift();
+      if (!f) { $("inote").innerHTML = out.join("<br>"); $("ifile").value = ""; return; }
+      f.text().then(function (t) { return fetch("api/records/import", { method: "POST", body: t }); })
+        .then(function (r) { return r.json(); })
+        .then(function (n) { out.push(esc(f.name) + ": " + (n.error ? '<span class="err">' + esc(n.error) + "</span>" : n.kept + " added, " + n.here + " already here" + (n.skipped ? ", " + n.skipped + " without a class and seat" : ""))); next(); })
+        .catch(function (e) { out.push(esc(f.name) + ': <span class="err">' + esc(e.message) + "</span>"); next(); });
+    })();
+  });
+  poll();
+})();
+</script>
+</body>
+</html>

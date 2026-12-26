@@ -11,7 +11,7 @@
 |--------|------------|--------|-------|
 | Color Wires | A1 | ✅ Complete | Wire cut animation with split pieces |
 | User Name | A1 | ✅ Complete | Last letter lookup → name |
-| Monster Lab | A1 | ✅ Complete | 4 traits, serial-based rules |
+| Monster Lab | A1 | ✅ Complete | eyes, arms, skin color read through a first-fit rule list (no serial) |
 | Guess Who | A1 | ✅ Complete | 15 agents (Zodiac + Panda/Hippo/Giraffe), eye+hair color |
 | World Clock | A1 | ✅ Complete | Timezone math with analog clocks |
 | Vending Machine | A1 | ✅ Complete | Price rules, snack types |

@@ -65,6 +65,10 @@
 
 ## 💡 Ideas / Backlog
 
+- [ ] **Vocabulary discovery** (2026-11-29): students struggle with words they should know (even
+  colors). Help comes only after a mistake, so strong students go fast. Ideas 4.1–4.9 in
+  `vocab_discovery_design.md`.
+
 - [ ] Leaderboard / high scores
 - [ ] Multiple language support for manual
 - [ ] Print-friendly manual export

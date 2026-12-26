@@ -13,6 +13,10 @@
 <script src="appendix.js"></script>
 <script src="pixel.js"></script>
 <script src="away.js"></script>
+<script src="server.js"></script>
+<script src="records.js"></script>
+<script src="link.js"></script>
+<script src="qr.js"></script>
 <script src="sprites/monster.js"></script>
 <script src="sprites/people.js"></script>
 <script src="sprites/food.js"></script>
@@ -139,12 +143,12 @@ const MODULES_LIST = [
         "你找出一個名字，一個字母一個字母拼給拆彈員聽。拆彈員打字，然後按 SUBMIT。"],
       find: [MANUAL.intro.serial("the last letter", "最後一個英文字母")],
     } },
-  { id:"monsterLab", name:"👾 Monster Lab", type:"monsterLab", difficulty:"A1", vocab:[["monster", "怪獸"], "eye", ["arms", "手臂"], ["skin", "皮膚"], "purple", "green", ["orange", "橘色"], "how many", "have/has", ["tentacles", "觸手"], ["robot", "機器人"], ["furry", "毛茸茸的"]], uses:["serial"],
+  { id:"monsterLab", name:"👾 Monster Lab", type:"monsterLab", difficulty:"A1", vocab:[["monster", "怪獸"], "eye", ["arms", "手臂"], ["skin", "皮膚"], "purple", "green", ["orange", "橘色"], "how many", "have/has", ["tentacles", "觸手"], ["robot", "機器人"], ["furry", "毛茸茸的"]], uses:[],
     intro:{
       see: ["A <b>monster</b> and four name buttons: ZORG, BLIP, FLOP, MEEP.", "一隻<b>怪獸</b>和四個名字按鈕：ZORG、BLIP、FLOP、MEEP。"],
       play: ["The Defuser tells you about the monster: the eyes, the arms and the skin color. You find its name. The Defuser presses it.",
         "拆彈員告訴你怪獸的樣子：眼睛、手臂和皮膚顏色。你找出牠的名字。拆彈員按下去。"],
-      find: [MANUAL.intro.serial("the last number", "最後一個數字")],
+      find: [MANUAL.intro.onModule],
     } },
   { id:"guessWho", name:"🕵️ Guess Who", type:"guessWho", difficulty:"A1", vocab:["boy", "girl", "eye", "hair", "brown", "blue", "green", "black", "red", "gray", ["blonde", "金色的（頭髮）"], "name"], uses:[],
     intro:{
@@ -296,7 +300,16 @@ const UserNameModule = ({ serialNumber, onSuccess, onStrike }) => {
 
 /* MONSTER LAB */
 /* `preset` (the walk-through tutorial only): {eyes, arms, color}. The other parts are then the same every time too. */
-const MonsterLabModule = ({ serialNumber, onSuccess, onStrike, preset }) => {
+/* Everything the answer needs is on the monster: eyes, arms and skin color, read through the manual's rule list
+   (first rule that fits wins). Over the 36 monsters: ZORG 8, BLIP 9, FLOP 9, MEEP 10. */
+const monsterLabAnswer = ({eyes,arms,color}) =>
+  arms==="robot"&&color==="purple" ? "MEEP"
+  : eyes===1 ? "ZORG"
+  : arms==="tentacles"&&color==="orange" ? "FLOP"
+  : color==="green" ? "BLIP"
+  : arms==="furry" ? "FLOP"
+  : "MEEP";
+const MonsterLabModule = ({ onSuccess, onStrike, preset }) => {
   const monsterNames=["ZORG","BLIP","FLOP","MEEP"];
   const eyeCounts=[1,2,3,4]; const armTypes=["tentacles","robot","furry"]; const skinColors=["purple","green","orange"];
   
@@ -304,9 +317,7 @@ const MonsterLabModule = ({ serialNumber, onSuccess, onStrike, preset }) => {
   const pick=(a)=>a[Math.floor(rnd()*a.length)];
   // eyes / arms / color decide the answer; every other part is random decoration from the parts kit.
   const [monster] = useState(()=>{const P=PX.monster.PARTS;return{eyes:pick(eyeCounts),arms:pick(armTypes),color:pick(skinColors),head:pick(P.head),body:pick(P.body),legs:pick(P.legs),eyeStyle:pick(P.eyeStyle),mouth:pick(P.mouth),nose:pick(P.nose),horns:pick(P.horns),...preset};});
-  const ld = getLastDigit(serialNumber);
-  const byEyes={1:"MEEP",2:"BLIP",3:"ZORG",4:"FLOP"}, byColor={purple:"ZORG",green:"BLIP",orange:"FLOP"}, byArms={tentacles:"BLIP",robot:"MEEP",furry:"FLOP"};
-  const correct = ld<=2?byEyes[monster.eyes]:ld<=5?byColor[monster.color]:ld<=7?byArms[monster.arms]:monsterNames[monster.eyes%4];
+  const correct = monsterLabAnswer(monster);
   const [solved,setSolved] = useState(false);
   return (<div className="module-content"><h3>👾 MONSTER LAB</h3>
     <div className="monster-display"><img className="pixel-art" alt="monster" src={PX.monster(monster)} width={PX.monster.size.w*4} height={PX.monster.size.h*4}/></div>
@@ -803,7 +814,7 @@ const HOW_TO_PLAY = [
    "<strong>問、聽、說。</strong>問拆彈員看到什麼，讀規則，再告訴拆彈員要做什麼。"],
   ["<strong>Numbers:</strong> some modules show a number (ORDER NUMBER, SHOP NUMBER…). Ask for it and type it in that section (on paper: find it in the list).",
    "<strong>號碼：</strong>有些模組會出現號碼（ORDER NUMBER、SHOP NUMBER…）。問拆彈員，再輸入到那個段落（紙本手冊：在清單裡找）。"],
-  ["<strong>Mistakes:</strong> a wrong move is a STRIKE ❌, and the clock gets faster. <strong>3 strikes</strong> or <strong>0:00</strong> = BOOM!",
+  ["<strong>Mistakes:</strong> a wrong move is a STRIKE ❌, and the clock gets faster. <strong>3 strikes</strong> (Missions 1–2: 1 strike, Mission 3: 2) or <strong>0:00</strong> = BOOM!",
    "<strong>失誤：</strong>做錯一次是一個 STRIKE ❌，計時器也會變快。<strong>三次失誤</strong>或<strong>時間到 0:00</strong> = 爆炸！"],
   ["<strong>🔒 Last module:</strong> in some missions it stays locked until the others are defused.",
    "<strong>🔒 最後一個模組：</strong>有些任務要先拆完其他模組，它才會打開。"],
@@ -863,7 +874,9 @@ const AppendixWords = ({mods}) => {
 /* A-Z order for manual sections: sorts its children by their title, ignoring the emoji in front. */
 const sortName=(t)=>String(t||"").replace(/^[^A-Za-z0-9]+/,"").toLowerCase();
 const ByName=({children})=>React.Children.toArray(children).sort((x,y)=>sortName(x.props.title).localeCompare(sortName(y.props.title),"en",{numeric:true}));
-const ExpertManual = ({only,print,expand}) => {
+const DoneTag = ({d}) => !d ? null : <span className={`done-tag ${d.solved===d.total?"all":""}`}>{d.solved===d.total?"✅ DEFUSED":d.locked&&!d.solved?"🔒 LOCKED":d.total>1?`${d.solved}/${d.total}`:""}</span>;
+const ExpertManual = ({only,print,expand,done}) => {
+  /* `done` (linked play): {moduleId:{solved,total,locked}}, so each heading shows what the Defuser has defused. */
   /* `expand` (a mission picked in the manual screen): that mission's module sections start open, so the Expert
      doesn't have to tap each one, and each section then opens and closes on its own.
      Otherwise one section is open at a time: opening the appendix closes the module, opening a module closes the appendix.
@@ -874,23 +887,10 @@ const ExpertManual = ({only,print,expand}) => {
   useEffect(()=>{ if(print||!open.last) return; const el=document.querySelector(`[data-sec="${open.last}"]`); if(el) el.scrollIntoView({block:"start"}); },[open.last]);
   const S = ({id,title,children,intro=true,always,rules=intro,screenTitle}) => !always&&only&&!only.includes(SECTION_MODULE[id]||id) ? null
     : print ? (<div className="manual-section"><h2>{title}</h2><div>{intro&&<ModuleIntro id={SECTION_MODULE[id]||id}/>}{children}</div></div>)
-    : (<div className="manual-section" data-sec={id}><h2 onClick={()=>toggle(id)} style={{cursor:"pointer"}}>{(MANUAL_FOLDS&&screenTitle)||title} {isOpen(id)?"▼":"▶"}</h2>{isOpen(id)&&<div>{intro&&<ModuleIntro id={SECTION_MODULE[id]||id}/>}{rules&&MANUAL_FOLDS?<Fold kind="rules" open>{children}</Fold>:children}</div>}</div>);
+    : (<div className="manual-section" data-sec={id}><h2 onClick={()=>toggle(id)} style={{cursor:"pointer"}}>{(MANUAL_FOLDS&&screenTitle)||title} {isOpen(id)?"▼":"▶"}{done&&<DoneTag d={done[SECTION_MODULE[id]||id]}/>}</h2>{isOpen(id)&&<div>{intro&&<ModuleIntro id={SECTION_MODULE[id]||id}/>}{rules&&MANUAL_FOLDS?<Fold kind="rules" open>{children}</Fold>:children}</div>}</div>);
   const shown = MODULES_LIST.filter(m=>!only||only.includes(m.id));
   return (<MANUAL.Print.Provider value={!!print}><div className="manual-page-content">
     {!print&&<><h1 className="manual-title">📖 BOMB DEFUSAL MANUAL</h1><p className="manual-subtitle">CLASSIFIED — For Experts Only · Tap a section to expand</p></>}
-    {/* How to Play: the only bilingual part of the manual (English, then Traditional Chinese under it). The module sections stay English. */}
-    {(()=>{const htp=HOW_TO_PLAY.map(([en,zh],i)=>(<div key={i} className="htp-row"><p className="htp-en" dangerouslySetInnerHTML={{__html:en}}/><p className="htp-zh" lang="zh-Hant" dangerouslySetInnerHTML={{__html:zh}}/></div>));
-      return print||!MANUAL_FOLDS ? <div className="manual-section how-to-play"><h2>🎮 How to Play · 遊戲玩法</h2><div>{htp}</div></div>
-        : <details className="manual-section how-to-play mfold-top"><summary><h2>{KIND.howto}</h2></summary><div>{htp}</div></details>;})()}
-    {(()=>{const Box=print||!MANUAL_FOLDS?"div":"details", Head=print||!MANUAL_FOLDS?<h2>💣 The Bomb</h2>:<summary><h2>{KIND.bomb}</h2></summary>;
-      return <Box className={"manual-section"+(Box==="details"?" mfold-top":"")}>{Head}<div>
-      <p>Some rules ask about the bomb. You cannot see it. Ask the Defuser:</p>
-      <p className="htp-zh" lang="zh-Hant">有些規則要用到炸彈的樣子。你看不到炸彈，請用英文問拆彈員：</p>
-      <p>• "What <strong>color</strong> is the bomb?" (red, blue, green, yellow or purple)</p><MANUAL.Ask>「炸彈是什麼顏色？」（紅、藍、綠、黃或紫）</MANUAL.Ask>
-      <p>• "How many <strong>batteries</strong> are on the bomb?" (one, two, three or four)</p><MANUAL.Ask>「炸彈上有幾顆電池？」（一、二、三或四顆）</MANUAL.Ask>
-      <p>• "What is on the <strong>sticker</strong>?" (an animal or a food)</p><MANUAL.Ask>「貼紙上是什麼？」（一種動物或一種食物）</MANUAL.Ask>
-      <p>• "What is the <strong>serial number</strong>?"</p><MANUAL.Ask>「序號是什麼？」</MANUAL.Ask></div></Box>;})()}
-
     {/* The module sections in A-Z order of their names (emoji ignored), so the Expert can find one fast. */}
     <ByName>
     <S id="wires" title="🔌 Color Wires">
@@ -934,15 +934,14 @@ const ExpertManual = ({only,print,expand}) => {
 
     <S id="monster" title="👾 Monster Lab">
       <p><strong>Ask:</strong> "How many eyes does the monster have?" "What kind of arms?" (tentacles, robot, or furry) "What color is its skin?" (purple, green, or orange)</p><MANUAL.Ask>「怪獸有幾隻眼睛？」「牠的手臂是哪一種？」（觸手、機器手臂或毛毛的）「牠的皮膚是什麼顏色？」（紫色、綠色或橘色）</MANUAL.Ask>
-      <p><strong>Step 1:</strong> Find the <strong>last NUMBER</strong> in the serial number.</p>
-      <p><strong>Step 2:</strong> Use the matching rule set below:</p>
-      <table className="manual-table"><thead><tr><th>Last Digit</th><th>Use This Feature</th><th>Lookup</th></tr></thead><tbody>
-        <tr><td>0, 1, 2</td><td>EYES</td><td>1 eye=MEEP, 2=BLIP, 3=ZORG, 4=FLOP</td></tr>
-        <tr><td>3, 4, 5</td><td>SKIN COLOR</td><td>purple=ZORG, green=BLIP, orange=FLOP</td></tr>
-        <tr><td>6, 7</td><td>ARMS</td><td>tentacles=BLIP, robot=MEEP, furry=FLOP</td></tr>
-        <tr><td>8, 9</td><td>EYES (second list)</td><td>1 eye=BLIP, 2=FLOP, 3=MEEP, 4=ZORG</td></tr>
-      </tbody></table>
-      <p><strong>Step 3:</strong> Tell the Defuser: "Press [monster name]."</p>
+      <p><strong>Read the rules in order. Stop at the first rule that fits:</strong></p>
+      <p>1. If the monster has <strong>robot</strong> arms and <strong>purple</strong> skin → <strong>MEEP</strong>.</p>
+      <p>2. If the monster has <strong>1 eye</strong> → <strong>ZORG</strong>.</p>
+      <p>3. If the monster has <strong>tentacles</strong> and <strong>orange</strong> skin → <strong>FLOP</strong>.</p>
+      <p>4. If the monster has <strong>green</strong> skin → <strong>BLIP</strong>.</p>
+      <p>5. If the monster has <strong>furry</strong> arms → <strong>FLOP</strong>.</p>
+      <p>6. If no rule fits → <strong>MEEP</strong>.</p>
+      <p>Tell the Defuser: "Press [monster name]."</p>
     </S>
 
     <S id="guess" title="🕵️ Guess Who">
@@ -1097,6 +1096,19 @@ const ExpertManual = ({only,print,expand}) => {
       const first=all.find(x=>x.Manual===m.Manual), shown=!only||only.includes(first.id);
       return (<S key={m.id} id={m.id} title={m.name} intro={!(print&&first!==m&&shown)}>{print&&first!==m&&shown?<p>Use the <strong>{first.name}</strong> section. It is the same.</p>:<m.Manual only={only}/>}</S>);})}
     </ByName>
+    {/* Module instructions come first; How to Play and The Bomb sit under them, then the appendix. */}
+    {/* How to Play: the only bilingual part of the manual (English, then Traditional Chinese under it). The module sections stay English. */}
+    {(()=>{const htp=HOW_TO_PLAY.map(([en,zh],i)=>(<div key={i} className="htp-row"><p className="htp-en" dangerouslySetInnerHTML={{__html:en}}/><p className="htp-zh" lang="zh-Hant" dangerouslySetInnerHTML={{__html:zh}}/></div>));
+      return print||!MANUAL_FOLDS ? <div className="manual-section how-to-play"><h2>🎮 How to Play · 遊戲玩法</h2><div>{htp}</div></div>
+        : <details className="manual-section how-to-play mfold-top"><summary><h2>{KIND.howto}</h2></summary><div>{htp}</div></details>;})()}
+    {(()=>{const Box=print||!MANUAL_FOLDS?"div":"details", Head=print||!MANUAL_FOLDS?<h2>💣 The Bomb</h2>:<summary><h2>{KIND.bomb}</h2></summary>;
+      return <Box className={"manual-section"+(Box==="details"?" mfold-top":"")}>{Head}<div>
+      <p>Some rules ask about the bomb. You cannot see it. Ask the Defuser:</p>
+      <p className="htp-zh" lang="zh-Hant">有些規則要用到炸彈的樣子。你看不到炸彈，請用英文問拆彈員：</p>
+      <p>• "What <strong>color</strong> is the bomb?" (red, blue, green, yellow or purple)</p><MANUAL.Ask>「炸彈是什麼顏色？」（紅、藍、綠、黃或紫）</MANUAL.Ask>
+      <p>• "How many <strong>batteries</strong> are on the bomb?" (one, two, three or four)</p><MANUAL.Ask>「炸彈上有幾顆電池？」（一、二、三或四顆）</MANUAL.Ask>
+      <p>• "What is on the <strong>sticker</strong>?" (an animal or a food)</p><MANUAL.Ask>「貼紙上是什麼？」（一種動物或一種食物）</MANUAL.Ask>
+      <p>• "What is the <strong>serial number</strong>?"</p><MANUAL.Ask>「序號是什麼？」</MANUAL.Ask></div></Box>;})()}
     <div className="appx-divider">📎 APPENDIX · 附錄</div>
     <S id="appx-parts" always intro={false} screenTitle={KIND.parts} title="📎 Appendix A · The Bomb · 附錄 A · 炸彈的各部分"><AppendixParts mods={shown} only={only}/></S>
     <S id="appx-words" always intro={false} screenTitle={KIND.vocab} title="📎 Appendix B · Words · 附錄 B · 單字"><AppendixWords mods={shown}/></S>
@@ -1149,11 +1161,12 @@ const hardness = (m) => rankOf(m)+m.puzzle;
    then does the English go up, so students never meet new words and a new kind of thinking in the same step.
    The `id` is where a device keeps the stars, so a mission keeps its id when it moves; a new mission gets the next
    unused id, wherever it goes in the list. Each card shows the mission's levels (the highest module's).
-   `tutorial:true` (Missions 1–3) marks a tutorial mission: tutorial.html#practice walks through each one. */
+   `tutorial:true` (Missions 1–3) marks a tutorial mission: tutorial.html#practice walks through each one.
+   `strikes` = how many strikes blow the bomb up (leave it out for the usual 3). */
 const MISSIONS = [
-  { id:"m1",  name:"Just Wires",       timer:300, modules:["colorWires"], tutorial:true },
-  { id:"m2",  name:"Just Clocks",      timer:300, modules:["timeLockOne"], tutorial:true },
-  { id:"m3",  name:"Just Monsters",    timer:300, modules:["monsterLab"], tutorial:true },
+  { id:"m1",  name:"Just Wires",       timer:300, modules:["colorWires"], tutorial:true, strikes:1 },
+  { id:"m2",  name:"Just Clocks",      timer:300, modules:["timeLockOne"], tutorial:true, strikes:1 },
+  { id:"m3",  name:"Just Monsters",    timer:300, modules:["monsterLab"], tutorial:true, strikes:2 },
   { id:"m17", name:"Just Maps",        timer:300, modules:["worldTour"] },
   { id:"m4",  name:"First Bomb",       timer:300, modules:["colorWires","monsterLab"] },
   { id:"m18", name:"Good Morning",     timer:300, modules:["dayOrder","greetingDoor","timeLockOne"] },
@@ -1184,7 +1197,7 @@ const MISSIONS = [
 
 const TEAMS = [["🐯","TIGERS"],["🦁","LIONS"],["🐵","MONKEYS"],["🐻","BEARS"],["🐰","RABBITS"],["🐶","DOGS"],["🐱","CATS"],["🐦","BIRDS"],["🐟","FISH"],["🐘","ELEPHANTS"],["🐴","HORSES"],["🐸","FROGS"]];
 
-/* saved on this device only (the devices are not linked) */
+/* saved on this device only (linked play shares the bomb, not saved progress) */
 const STORE = {
   get:(k,d)=>{try{const v=localStorage.getItem("eslbomb-"+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
   set:(k,v)=>{try{localStorage.setItem("eslbomb-"+k,JSON.stringify(v));}catch(e){}},
@@ -1200,6 +1213,127 @@ const AwayLog = {
   clear:()=>STORE.set("away-log",[]),
 };
 AwayLog.finishInterrupted();
+/* The record of every bomb (records.js): who played, the mission, each module's mistakes and time. "bomb-current" is
+   the bomb in progress, like "away-current": a bomb left by Quit, a reload or a closed tab is still recorded
+   (win: null), unless it was left in the first seconds with no mistake. */
+const BombLog = {
+  finishInterrupted:()=>{const c=STORE.get("bomb-current",null);if(!c)return;STORE.set("bomb-current",null);if(c.secs>=5||c.strikes>0)RECORDS.add(c);},
+  /* the Expert's tab-aways arrive from the other device a moment after the bomb ends */
+  expertAway:(bombId,a)=>{const r=RECORDS.list().find(x=>x.id===RECORDS.device+"-"+bombId);if(r)RECORDS.add({...r,rev:Date.now(),expertAway:{count:a.count||0,ms:a.ms||0,longestMs:a.longestMs||0}});},
+};
+BombLog.finishInterrupted();
+/* What this device is doing now, for the teacher's observer screen (sent by records.js when it changes). */
+const PRESENCE = { screen:"menu", bomb:null, team:"",
+  push(){ const l=LINK.state; RECORDS.status({screen:PRESENCE.screen,team:PRESENCE.team,bomb:PRESENCE.screen==="playing"||PRESENCE.screen==="result"?PRESENCE.bomb:null,
+    link:l.code?{code:l.code,role:l.role,on:l.status==="linked"}:null,away:window.awayWatcher.state}); } };
+window.awayWatcher.onChange(()=>PRESENCE.push());
+
+/* ===== LINKED PLAY (link.js) =====
+   Two devices, one bomb: the bomb device sends the bomb's state; the Expert's manual follows it (which modules,
+   the timer, strikes, which are solved). The Expert never gets the serial number, color, batteries or sticker:
+   those still have to be asked for, in English.
+   BOMB_LINK.send(s) is called by the bomb device on every change; {status:"idle"} when no bomb is being played. */
+const BOMB_LINK = {
+  mine:{status:"idle"},   /* this device's bomb, sent to the Expert */
+  theirs:{status:"idle"}, /* the other device's bomb, shown in this device's linked manual */
+  send(s){ BOMB_LINK.mine=s; if(LINK.state.role==="bomb") LINK.send("state",s); },
+};
+LINK.on((ev,m)=>{
+  /* the other device has just (re)joined: it heard nothing so far, so tell it everything again */
+  if(ev==="peer"&&LINK.state.role==="bomb") LINK.send("state",BOMB_LINK.mine);
+  if(ev==="state"){ const old=BOMB_LINK.theirs; BOMB_LINK.theirs=m;
+    /* the Expert's own tab-away log: counted from the bomb's countdown, sent to the Defuser's results at the end */
+    /* only for a bomb this device watched from the start (not one that ended before a reload) */
+    if(m.bombId&&m.bombId!==BOMB_LINK.watching&&(m.status==="countdown"||m.status==="playing")){ BOMB_LINK.watching=m.bombId; window.awayWatcher.reset(); }
+    if(m.bombId&&m.bombId===BOMB_LINK.watching&&(m.status==="won"||m.status==="lost")){ BOMB_LINK.watching=null;
+      const a=window.awayWatcher.log();
+      LINK.send("away",{bombId:m.bombId,count:a.count,ms:a.ms,longestMs:a.longestMs});
+      AwayLog.add({at:Date.now(),team:`${m.team||""} (Expert)`,mission:m.mission||"",win:m.status==="won",...a}); } }
+  if(ev==="swap"||ev==="swapped"){ BOMB_LINK.mine={status:"idle"}; BOMB_LINK.theirs={status:"idle"}; }
+});
+/* re-render when the link changes (connects, drops, roles swap) */
+LINK.on(ev=>{if(ev==="change")PRESENCE.push();});
+const useLink = () => { const [,tick]=useState(0); useEffect(()=>LINK.on(ev=>{if(ev==="change")tick(n=>n+1);}),[]); return LINK.state; };
+const LINK_STATUS = {
+  connecting:["Connecting…","連線中…"],
+  waiting:["Waiting for the other device…","等待另一台裝置…"],
+  linked:["Linked!","已連線！"],
+  full:["Two devices already use this code. Check the code.","這個代碼已經有兩台裝置在用。請檢查代碼。"],
+  offline:["Can't reach the link server. Still trying…","連不上伺服器，正在重試…"],
+};
+/* no swapping roles in the middle of a bomb */
+const bombLive = () => [BOMB_LINK.mine.status,BOMB_LINK.theirs.status].some(x=>x==="countdown"||x==="playing");
+const linkMismatch = (s) => s.otherManualCode&&s.otherManualCode!==getManualCode();
+/* The link chip in the corner: the code and whether the other device is there. Tap it to open the link screen. */
+const LinkBadge = ({onOpen}) => { const s=useLink(); if(!s.code) return null;
+  return (<button className={`link-badge ${s.status}`} onClick={onOpen} disabled={!onOpen}>🔗 {s.code} <span>{s.role==="bomb"?"💣":"📖"} {s.status==="linked"?"✓":"…"}</span></button>); };
+/* PARTNER QR: the bomb device shows its link code as a QR code. The partner scans it with the camera app; the link opens
+   the game with ?join=CODE, which joins as the manual (Expert) and opens the manual once the two are linked.
+   The link points at this same page, so it also works on a test server (a ?relay= address is passed on too). */
+const joinUrl = (code) => { const q=new URLSearchParams(location.search), r=q.get("relay");
+  return location.origin+location.pathname+"?join="+code+(r?"&relay="+encodeURIComponent(r):""); };
+const JOIN_CODE = (()=>{ const c=(new URLSearchParams(location.search).get("join")||"").toUpperCase();
+  if(!LINK.available||!LINK.validCode(c)) return null;
+  /* take ?join off the address, so the tab's own link (and a bookmark) is the plain game */
+  try{ const q=new URLSearchParams(location.search); q.delete("join"); history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash); }catch(e){}
+  LINK.join(c); return c; })();
+const PartnerQR = ({code}) => { const q=useMemo(()=>window.QR.path(joinUrl(code),2),[code]);
+  return (<div className="partner-qr"><p className="pool-note">Or the Expert scans this with the camera · 或讓專家用相機掃描：</p>
+    <div className="qr-card"><svg className="qr-svg partner" shapeRendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${q.size} ${q.size}`} role="img" aria-label={`QR code to join link ${code}`}><path stroke="#111" d={q.path}/></svg></div></div>); };
+const LinkScreen = ({onMissions,onFreePlay,onManual}) => {
+  const s=useLink(); const [mode,setMode]=useState(null); const [typed,setTyped]=useState("");
+  const status=LINK_STATUS[s.status]||["Not linked","未連線"];
+  if(!s.code) return (<div className="settings-panel link-panel"><h2>🔗 LINK TWO DEVICES · 兩台連線</h2>
+    <p className="pool-note">One device has the bomb, the other has the manual. Linked, the manual shows the bomb's modules, the time and the mistakes. The Expert still can't see the bomb: talk in English!<br/><span lang="zh-Hant">一台是炸彈，另一台是手冊。連線後，手冊會顯示炸彈的模組、時間和錯誤次數。專家還是看不到炸彈：用英文溝通！</span></p>
+    <button className="menu-btn primary" onClick={()=>LINK.host()}>💣 THIS DEVICE HAS THE BOMB<span className="btn-zh">這台是炸彈（拆彈員）</span></button>
+    {mode!=="join"?<button className="menu-btn secondary" onClick={()=>setMode("join")}>📖 THIS DEVICE HAS THE MANUAL<span className="btn-zh">這台是手冊（專家）</span></button>
+    :<div className="link-join"><label>Type the code on the bomb · 輸入炸彈上的代碼</label>
+      <input className="link-input" value={typed} maxLength={4} autoFocus autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} inputMode="text"
+        onChange={e=>setTyped(e.target.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4))} onKeyDown={e=>{if(e.key==="Enter"&&LINK.validCode(typed))LINK.join(typed);}} placeholder="ABCD"/>
+      {typed.length===4&&!LINK.validCode(typed)&&<p className="link-warn">Codes have no I or O. · 代碼沒有 I 和 O。</p>}
+      <button className="menu-btn primary" disabled={!LINK.validCode(typed)} onClick={()=>LINK.join(typed)}>JOIN · 加入</button></div>}
+  </div>);
+  return (<div className="settings-panel link-panel"><h2>🔗 LINKED PLAY · 連線遊戲</h2>
+    <p className="link-role">{s.role==="bomb"?"💣 This device has the BOMB · 這台是炸彈":"📖 This device has the MANUAL · 這台是手冊"}</p>
+    {s.role==="bomb"&&<p className="pool-note">Tell the Expert this code · 把代碼告訴專家：</p>}
+    <div className="link-code">{s.code}</div>
+    {s.role==="bomb"&&s.status!=="linked"&&s.status!=="full"&&<PartnerQR code={s.code}/>}
+    <p className={`link-status ${s.status}`}>{status[0]}<br/><span lang="zh-Hant">{status[1]}</span></p>
+    {s.role==="expert"&&s.status==="waiting"&&<p className="pool-note">Is the code right? The bomb device must be on the link screen too.<br/><span lang="zh-Hant">代碼對嗎？炸彈那台也要開著連線畫面。</span></p>}
+    {linkMismatch(s)&&<p className="link-warn">⚠ The two devices have different versions of the game (manual codes {getManualCode()} and {s.otherManualCode}). Reload both pages.<br/>兩台裝置的遊戲版本不同。請兩台都重新整理。</p>}
+    {s.status==="linked"&&s.role==="bomb"&&<><button className="menu-btn primary" onClick={onMissions}>🎯 CHOOSE A MISSION · 選任務</button><button className="menu-btn tertiary" onClick={onFreePlay}>🛠 FREE PLAY</button></>}
+    {s.status==="linked"&&s.role==="expert"&&<button className="menu-btn primary" onClick={onManual}>📖 OPEN THE MANUAL · 打開手冊</button>}
+    {s.status==="full"&&<button className="menu-btn secondary" onClick={()=>LINK.leave()}>TRY ANOTHER CODE · 換一個代碼</button>}
+    <div className="link-actions">
+      {s.status==="linked"&&!bombLive()&&<button className="timer-btn" onClick={()=>LINK.swap()}>🔄 SWAP ROLES · 交換角色</button>}
+      <button className="timer-btn" onClick={()=>LINK.leave()}>✖ UNLINK · 取消連線</button></div>
+  </div>);
+};
+/* The Expert's screen in linked play: the bomb's time and mistakes on top, then the manual for that bomb only. */
+const LinkedManual = () => {
+  const s=useLink(); const [b,setB]=useState(BOMB_LINK.theirs);
+  useEffect(()=>LINK.on((ev,m)=>{if(ev==="state")setB(m);if(ev==="swap"||ev==="swapped")setB({status:"idle"});}),[]);
+  const idle=!b.modules||b.status==="idle";
+  const ids=idle?null:[...new Set(b.modules.map(m=>m.baseId))];
+  const done={}; if(!idle) b.modules.forEach(m=>{const d=done[m.baseId]||(done[m.baseId]={solved:0,total:0,locked:false});d.total++;if(m.solved)d.solved++;if(m.locked)d.locked=true;});
+  const solved=idle?0:b.modules.filter(m=>m.solved).length;
+  const tc=b.timeLeft<30?"#ff0000":b.timeLeft<60?"#ff8800":"#00ff00";
+  return (<div className="linked-manual">
+    <div className={`link-bar ${b.status}`}>
+      {s.status!=="linked"&&<div className="link-bar-msg">🔌 {(LINK_STATUS[s.status]||["Not linked","未連線"])[0]} <span lang="zh-Hant">{(LINK_STATUS[s.status]||["Not linked","未連線"])[1]}</span></div>}
+      {idle?<div className="link-bar-msg">⏳ Waiting for the Defuser to choose a mission… <span lang="zh-Hant">等待拆彈員選任務…</span></div>
+      :<><div className="link-bar-who">{b.team} · {b.mission}</div>
+        <div className="link-bar-row">
+          <span className="link-timer" style={{color:tc,textShadow:`0 0 12px ${tc}`}}>{b.status==="countdown"?"READY":fmtTime(b.timeLeft)}{b.speed>1&&<span className="speed-badge">⏩ ×{b.speed}</span>}</span>
+          <span className="link-strikes">{Array.from({length:b.maxStrikes||3},(_,i)=>(<span key={i}>{i<b.strikes?"❌":"⭕"}</span>))}</span>
+          <span className="link-solved">DEFUSED {solved}/{b.modules.length}</span></div>
+        {b.status==="won"&&<div className="link-end win">🎉 BOMB DEFUSED! · 拆除成功！</div>}
+        {b.status==="lost"&&<div className="link-end lose">💥 BOOM! · 爆炸了！</div>}</>}
+    </div>
+    {linkMismatch(s)&&<p className="link-warn" style={{margin:"1rem"}}>⚠ The two devices have different versions of the game. Reload both pages. · 兩台裝置的遊戲版本不同。請重新整理。</p>}
+    <ExpertManual key={idle?"all":b.bombId} only={ids} expand={!idle} done={idle?null:done}/>
+  </div>);
+};
 /* 2026-11-18: two single-module missions were added at the front, so every old mission moved up by two
    (m1→m3 … m12→m14). Move stars saved under the old ids once, so they stay with the same mission. */
 /* 2026-11-19: "Just Clocks" went in as mission 2, so m2…m14 moved up by one (m2→m3 … m14→m15). */
@@ -1229,7 +1363,7 @@ const buildMission = (spec) => {
   }
   /* each copy gets its own id so the bomb can tell copies apart */
   const modules=order.map((id,i)=>({...MODULES_LIST.find(m=>m.id===id),id:id+"#"+i,baseId:id}));
-  return {timer:spec.mission?spec.mission.timer:spec.timer,modules,finaleId:hasFinale?modules[modules.length-1].id:null,mission:spec.mission||null,fun:!!spec.fun,spec};
+  return {timer:spec.mission?spec.mission.timer:spec.timer,maxStrikes:(spec.mission&&spec.mission.strikes)||3,modules,finaleId:hasFinale?modules[modules.length-1].id:null,mission:spec.mission||null,fun:!!spec.fun,spec};
 };
 
 const FUN_NOTE = "Alarm clock, lights out and a bomb quiz. Fun, but it takes time away from talking.";
@@ -1301,7 +1435,7 @@ const useLightsOut = (on,active) => {
 
 const BombComponent = ({config,team,onGameEnd}) => {
   const [timeLeft,setTimeLeft]=useState(config.timer);const [strikes,setStrikes]=useState(0);const [completed,setCompleted]=useState([]);
-  const [serialNumber]=useState(generateSerialNumber);const [gameStatus,setGameStatus]=useState("countdown");const [shake,setShake]=useState(false);const [countdown,setCountdown]=useState(3);const maxStrikes=3;const [muted,setMuted]=useState(SFX.isMuted());
+  const [serialNumber]=useState(generateSerialNumber);const [gameStatus,setGameStatus]=useState("countdown");const [shake,setShake]=useState(false);const [countdown,setCountdown]=useState(3);const maxStrikes=config.maxStrikes||3;const [muted,setMuted]=useState(SFX.isMuted());
   const [bomb]=useState(makeBomb); /* color, batteries, sticker */
   const dark=useLightsOut(!!config.fun,gameStatus==="playing");
   /* every strike makes the clock run faster: x1, x1.25, x1.5 */
@@ -1313,17 +1447,36 @@ const BombComponent = ({config,team,onGameEnd}) => {
   /* Tab-away log for this bomb: counted from the countdown, kept as "away-current" while it lasts (see AwayLog). */
   const awayDone=useRef(false);
   const awayEntry=(win)=>({at:Date.now(),team:team?`${team[0]} ${team[1]}`:"",mission:config.mission?`${config.mission.num}: ${config.mission.name}`:"Free play",win,...window.awayWatcher.log()});
-  useEffect(()=>{const w=window.awayWatcher;w.reset();const keep=()=>{if(!awayDone.current)STORE.set("away-current",awayEntry(null));};keep();
+  useEffect(()=>{const w=window.awayWatcher;w.reset();const keep=()=>{if(!awayDone.current){STORE.set("away-current",awayEntry(null));STORE.set("bomb-current",bombRecord(null));}};keep();
     const t=setInterval(keep,5000);window.addEventListener("pagehide",keep);const off=w.onChange(keep);
-    return()=>{clearInterval(t);window.removeEventListener("pagehide",keep);off();keep();AwayLog.finishInterrupted();};},[]);
-  const stats=useRef({}); /* per module: {strikes, solved} for the results screen */
-  const stat=(id)=>stats.current[id]||(stats.current[id]={strikes:0,solved:false});
+    return()=>{clearInterval(t);window.removeEventListener("pagehide",keep);off();keep();AwayLog.finishInterrupted();BombLog.finishInterrupted();PRESENCE.bomb=null;};},[]);
+  const strikesRef=useRef(0); /* a ref, so a module holding an old copy of onStrike still counts correctly */
+  const stats=useRef({}); /* per module: {strikes, solved, secs} for the results screen and the record */
+  const stat=(id)=>stats.current[id]||(stats.current[id]={strikes:0,solved:false,secs:null});
+  /* The bomb's record (records.js). The Expert is the linked device's player, or the partner typed in on this one. */
+  const playFrom=useRef(0); const liveRef=useRef({}); liveRef.current={timeLeft,gameStatus};
+  const playedSecs=()=>playFrom.current?Math.round((Date.now()-playFrom.current)/1000):0;
+  useEffect(()=>{if(gameStatus==="playing"&&!playFrom.current)playFrom.current=Date.now();},[gameStatus]);
+  const bombRecord=(win)=>{const who=WHO.get(), l=LINK.state, linked=l.status==="linked"&&l.role==="bomb", a=window.awayWatcher.log(), tl=liveRef.current.timeLeft;
+    const r={win,strikes:strikesRef.current,timeLeft:tl,timer:config.timer};
+    return {id:RECORDS.device+"-"+bombId,v:1,rev:Date.now(),at:Date.now(),day:WHO.today(),
+      mission:config.mission?{id:config.mission.id,num:config.mission.num,name:config.mission.name}:null,fun:!!config.fun,team:team?`${team[0]} ${team[1]}`:"",
+      defuser:who?who.me:null,expert:(linked&&l.otherWho)||(who&&who.partner)||null,linked,
+      win,reason:win===false?(strikesRef.current>=maxStrikes?"strikes":"time"):null,timer:config.timer,timeLeft:tl,secs:playedSecs(),strikes:strikesRef.current,maxStrikes,stars:win?starsFor(r):0,
+      modules:config.modules.map(m=>({id:m.baseId,name:m.name,level:m.difficulty,puzzle:m.puzzle,...stat(m.id)})),funStrikes:stat("fun").strikes,
+      away:{count:a.count,ms:a.ms,longestMs:a.longestMs},manual:getManualCode(),version:MANUAL.VERSION};};
   useEffect(()=>{if(gameStatus!=="won"&&gameStatus!=="lost")return;const win=gameStatus==="won";if(win)SFX.win();else SFX.boom();
-    const away=awayEntry(win);awayDone.current=true;STORE.set("away-current",null);AwayLog.add(away);
+    const away=awayEntry(win);awayDone.current=true;STORE.set("away-current",null);AwayLog.add(away);STORE.set("bomb-current",null);RECORDS.add(bombRecord(win));
     onGameEnd({win,away:{count:away.count,ms:away.ms,longestMs:away.longestMs},reason:win?null:strikes>=maxStrikes?"strikes":"time",timeLeft,timer:config.timer,strikes,funStrikes:stat("fun").strikes,modules:config.modules.map(m=>({name:m.name,...stat(m.id)}))});},[gameStatus]);
   const finaleLocked=!!config.finaleId&&completed.length<config.modules.length-1;
   useEffect(()=>{if(config.finaleId&&!finaleLocked&&gameStatus==="playing")SFX.unlockFinale();},[finaleLocked]);
-  const strikesRef=useRef(0); /* a ref, so a module holding an old copy of onStrike still counts correctly */
+  /* linked play: tell the Expert's device how the bomb is going (never the serial, color, batteries or sticker) */
+  const [bombId]=useState(()=>Math.random().toString(36).slice(2,10));
+  useEffect(()=>{BOMB_LINK.send({status:gameStatus,bombId,team:team?`${team[0]} ${team[1]}`:"",mission:config.mission?`Mission ${config.mission.num}: ${config.mission.name}`:"Free play",
+    timer:config.timer,timeLeft,speed,strikes,maxStrikes,modules:config.modules.map(m=>({id:m.id,baseId:m.baseId,name:m.name,solved:completed.includes(m.id),locked:finaleLocked&&m.id===config.finaleId}))});},[gameStatus,timeLeft,strikes,completed,finaleLocked]);
+  /* the teacher's observer screen: the clock is sent when something else changes, and counted down there */
+  useEffect(()=>{PRESENCE.bomb={status:gameStatus,mission:config.mission?`${config.mission.num}: ${config.mission.name}`:"Free play",timer:config.timer,timeLeft,speed,at:Date.now(),strikes,maxStrikes,
+    solved:completed.length,total:config.modules.length,now:(config.modules.find(m=>!completed.includes(m.id))||{}).name||"",aways:window.awayWatcher.log().count};PRESENCE.push();},[gameStatus,strikes,completed]);
   const handleStrike=(id)=>{if(strikesRef.current>=maxStrikes)return;stat(id).strikes++;const s=++strikesRef.current;SFX.strike();setStrikes(s);setShake(true);setTimeout(()=>setShake(false),500);if(s>=maxStrikes)setGameStatus("lost");};
   const tc=timeLeft<30?"#ff0000":timeLeft<60?"#ff8800":"#00ff00";
   return (<div className={`bomb-container ${shake?"shake":""}`} style={{borderColor:BOMB_COLORS[bomb.color],boxShadow:`0 0 0 4px ${BOMB_COLORS[bomb.color]},0 0 60px rgba(102,126,234,0.15),inset 0 0 60px rgba(0,0,0,0.3)`}}>
@@ -1333,16 +1486,16 @@ const BombComponent = ({config,team,onGameEnd}) => {
       <div className="serial-display">{team&&<div className="team-tag">{team[0]} {team[1]}{config.mission?` · MISSION ${config.mission.num}`:""}</div>}<span className="serial-label">Serial Number:</span><span className="serial-value">{serialNumber}</span><div className="manual-code-tag">MANUAL CODE {getManualCode()}</div></div>
       <div className="bomb-plate"><span className="battery-row">{Array.from({length:bomb.batteries},(_,i)=>{const t=(bomb.batteryTypes||[])[i]||"AA";return <img key={i} className="pixel-art" alt={`${t} battery`} src={batterySrc(t)} width={BATTERY_CANVAS.w*3} height={BATTERY_CANVAS.h*3}/>;})}</span><span className="sticker"><img className="pixel-art" alt={bomb.sticker.name} src={stickerSrc(bomb.sticker)} width={48} height={48}/></span></div>
       <div className="strikes-display">{Array.from({length:maxStrikes},(_,i)=>(<span key={i} className={`strike-indicator ${i<strikes?"active":""}`}>{i<strikes?"❌":"⭕"}</span>))}<button className="mute-btn" aria-label={muted?"sound off":"sound on"} onClick={()=>{SFX.setMuted(!muted);setMuted(!muted);}}>{muted?"🔇":"🔊"}</button></div></div>
-    <div className={`modules-grid ${dark?"lights-out":""} ${config.modules.length<3&&!config.modules.some(m=>m.wide)?"few":""}`}>{config.modules.map(mod=>(<ModuleWrapper key={mod.id} module={mod} serialNumber={serialNumber} bomb={bomb} locked={finaleLocked&&mod.id===config.finaleId} finale={mod.id===config.finaleId} onComplete={id=>{stat(id).solved=true;if(completed.length+1<config.modules.length)SFX.defuse();setCompleted(p=>[...p,id]);}} onStrike={()=>handleStrike(mod.id)}/>))}{config.fun&&<BombQuiz bomb={bomb} active={gameStatus==="playing"} onStrike={()=>handleStrike("fun")}/>}</div></div>);
+    <div className={`modules-grid ${dark?"lights-out":""} ${config.modules.length<3&&!config.modules.some(m=>m.wide)?"few":""}`}>{config.modules.map(mod=>(<ModuleWrapper key={mod.id} module={mod} serialNumber={serialNumber} bomb={bomb} locked={finaleLocked&&mod.id===config.finaleId} finale={mod.id===config.finaleId} onComplete={id=>{stat(id).solved=true;stat(id).secs=playedSecs();if(completed.length+1<config.modules.length)SFX.defuse();setCompleted(p=>[...p,id]);}} onStrike={()=>handleStrike(mod.id)}/>))}{config.fun&&<BombQuiz bomb={bomb} active={gameStatus==="playing"} onStrike={()=>handleStrike("fun")}/>}</div></div>);
 };
 
 /* ===== RESULTS ===== */
 /* QR code for the live public game (generated from GAME_URL, error correction M). Shown from the menu so a teacher can project it. */
 const GAME_URL = "https://teacherjeremyford.github.io/ESL-Bomb-Squad-8089/web/";
 const GameQR = ({onClose}) => (<div className="qr-overlay" onClick={onClose}><p className="qr-scan">SCAN TO PLAY</p><div className="qr-card"><svg className="qr-svg" shapeRendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" role="img" aria-label="QR code to play ESL Bomb Squad"><path stroke="#111" d="M2 2.5h7M12 2.5h1M14 2.5h1M16 2.5h1M19 2.5h2M24 2.5h1M28 2.5h7M2 3.5h1M8 3.5h1M10 3.5h1M14 3.5h3M20 3.5h1M22 3.5h1M24 3.5h1M26 3.5h1M28 3.5h1M34 3.5h1M2 4.5h1M4 4.5h3M8 4.5h1M10 4.5h3M14 4.5h2M17 4.5h2M20 4.5h1M23 4.5h2M26 4.5h1M28 4.5h1M30 4.5h3M34 4.5h1M2 5.5h1M4 5.5h3M8 5.5h1M10 5.5h2M13 5.5h1M18 5.5h4M25 5.5h2M28 5.5h1M30 5.5h3M34 5.5h1M2 6.5h1M4 6.5h3M8 6.5h1M11 6.5h1M14 6.5h2M17 6.5h1M21 6.5h1M23 6.5h4M28 6.5h1M30 6.5h3M34 6.5h1M2 7.5h1M8 7.5h1M12 7.5h2M18 7.5h2M24 7.5h1M26 7.5h1M28 7.5h1M34 7.5h1M2 8.5h7M10 8.5h1M12 8.5h1M14 8.5h1M16 8.5h1M18 8.5h1M20 8.5h1M22 8.5h1M24 8.5h1M26 8.5h1M28 8.5h7M10 9.5h1M12 9.5h3M17 9.5h2M20 9.5h1M24 9.5h3M2 10.5h1M8 10.5h1M10 10.5h1M15 10.5h2M18 10.5h2M21 10.5h2M24 10.5h1M26 10.5h3M31 10.5h3M2 11.5h1M7 11.5h1M9 11.5h1M11 11.5h2M14 11.5h1M17 11.5h1M19 11.5h3M25 11.5h1M30 11.5h3M4 12.5h1M6 12.5h4M12 12.5h2M17 12.5h2M20 12.5h1M22 12.5h1M27 12.5h2M30 12.5h1M32 12.5h2M4 13.5h2M11 13.5h1M13 13.5h1M16 13.5h1M20 13.5h1M22 13.5h1M24 13.5h3M29 13.5h4M34 13.5h1M2 14.5h1M4 14.5h1M7 14.5h2M10 14.5h1M15 14.5h2M18 14.5h1M20 14.5h1M25 14.5h6M2 15.5h2M5 15.5h1M9 15.5h2M14 15.5h1M16 15.5h2M19 15.5h1M21 15.5h1M24 15.5h2M28 15.5h2M33 15.5h2M2 16.5h2M5 16.5h1M7 16.5h2M10 16.5h1M17 16.5h1M19 16.5h1M22 16.5h1M27 16.5h2M30 16.5h4M2 17.5h1M4 17.5h1M10 17.5h1M12 17.5h3M17 17.5h2M24 17.5h1M27 17.5h1M30 17.5h3M34 17.5h1M3 18.5h4M8 18.5h1M10 18.5h2M13 18.5h1M16 18.5h2M19 18.5h1M21 18.5h1M24 18.5h4M29 18.5h2M34 18.5h1M3 19.5h1M7 19.5h1M10 19.5h2M13 19.5h7M21 19.5h2M25 19.5h1M27 19.5h2M31 19.5h2M34 19.5h1M2 20.5h1M4 20.5h1M8 20.5h3M13 20.5h1M16 20.5h2M19 20.5h3M23 20.5h3M29 20.5h1M31 20.5h4M3 21.5h4M9 21.5h1M11 21.5h3M17 21.5h2M22 21.5h1M24 21.5h1M26 21.5h2M30 21.5h3M34 21.5h1M2 22.5h1M5 22.5h5M14 22.5h4M19 22.5h2M24 22.5h1M26 22.5h2M31 22.5h1M2 23.5h1M4 23.5h1M7 23.5h1M9 23.5h1M12 23.5h3M16 23.5h2M20 23.5h4M25 23.5h1M28 23.5h4M2 24.5h1M4 24.5h1M6 24.5h3M10 24.5h1M15 24.5h1M17 24.5h4M27 24.5h1M31 24.5h1M33 24.5h1M2 25.5h1M5 25.5h2M13 25.5h1M15 25.5h2M18 25.5h1M20 25.5h1M22 25.5h1M25 25.5h1M29 25.5h1M32 25.5h1M2 26.5h5M8 26.5h1M10 26.5h2M13 26.5h2M17 26.5h2M21 26.5h2M26 26.5h6M10 27.5h1M12 27.5h1M14 27.5h1M17 27.5h6M26 27.5h1M30 27.5h1M32 27.5h1M34 27.5h1M2 28.5h7M11 28.5h3M15 28.5h3M19 28.5h1M23 28.5h4M28 28.5h1M30 28.5h1M32 28.5h2M2 29.5h1M8 29.5h1M11 29.5h2M14 29.5h2M17 29.5h1M21 29.5h2M25 29.5h2M30 29.5h5M2 30.5h1M4 30.5h3M8 30.5h1M14 30.5h2M19 30.5h1M24 30.5h1M26 30.5h6M33 30.5h1M2 31.5h1M4 31.5h3M8 31.5h1M11 31.5h1M13 31.5h1M15 31.5h4M21 31.5h2M25 31.5h3M29 31.5h3M33 31.5h2M2 32.5h1M4 32.5h3M8 32.5h1M13 32.5h1M17 32.5h1M19 32.5h1M21 32.5h1M23 32.5h1M26 32.5h2M29 32.5h2M33 32.5h2M2 33.5h1M8 33.5h1M11 33.5h2M16 33.5h3M20 33.5h1M24 33.5h1M29 33.5h4M2 34.5h7M10 34.5h1M13 34.5h1M15 34.5h1M17 34.5h1M19 34.5h2M22 34.5h1M24 34.5h3M28 34.5h2M32 34.5h2"/></svg></div><p className="qr-url">{GAME_URL}</p><button className="menu-btn tertiary" onClick={onClose}>CLOSE</button></div>);
-const AwayRow = ({away}) => (<div className={`away-row ${away.count?"left":"stayed"}`}>{away.count
-  ?<>🙈 Left the game {away.count} {away.count===1?"time":"times"} <em>({awayTime(away.ms)} in all{away.count>1?`, longest ${awayTime(away.longestMs)}`:""})</em><span className="away-zh" lang="zh-Hant">離開遊戲 {away.count} 次</span></>
-  :<>✅ Stayed in the game the whole time <span className="away-zh" lang="zh-Hant">全程都在遊戲中</span></>}</div>);
+const AwayRow = ({away,who}) => (<div className={`away-row ${away.count?"left":"stayed"}`}>{away.count
+  ?<>🙈 {who?`${who}: left`:"Left"} the game {away.count} {away.count===1?"time":"times"} <em>({awayTime(away.ms)} in all{away.count>1?`, longest ${awayTime(away.longestMs)}`:""})</em><span className="away-zh" lang="zh-Hant">離開遊戲 {away.count} 次</span></>
+  :<>✅ {who?`${who}: stayed`:"Stayed"} in the game the whole time <span className="away-zh" lang="zh-Hant">全程都在遊戲中</span></>}</div>);
 /* The tab-away log on this device, newest first (from the menu). */
 const AwayLogScreen = () => {
   const [list,setList]=useState(()=>AwayLog.list().slice().reverse());const [sure,setSure]=useState(false);
@@ -1354,7 +1507,22 @@ const AwayLogScreen = () => {
     {list.length>0&&<button className="timer-btn" style={{marginTop:"1rem"}} onClick={()=>{if(!sure){setSure(true);return;}AwayLog.clear();setList([]);setSure(false);}}>{sure?"Tap again to clear the log":"Clear the log"}</button>}
   </div>);
 };
-const ResultsScreen = ({result,config,team,best,isNewBest,onReplay,onSwap,onNext,onMenu}) => {
+/* MY RECORDS: every bomb this device keeps (records.js, the last 300), and a file of them for the teacher's machine.
+   With a server the records also go there by themselves; on a plain file host (GitHub Pages) the file is the way. */
+const RecordsScreen = () => {
+  const [list]=useState(()=>RECORDS.list().slice().reverse());const [note,setNote]=useState("");
+  const when=(t)=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;};
+  const named=list.filter(r=>r.defuser||r.expert), waiting=RECORDS.waiting(), st=RECORDS.state;
+  return (<div className="settings-panel away-log" style={{maxWidth:"860px"}}><h2>🗂 MY RECORDS · 紀錄</h2>
+    <p className="pool-note">Every bomb played on this device, with who played it. The last 300 are kept here{st.server?"; they also go to the teacher by themselves":""}. Download them as a file for the teacher's computer: they stay on this device too.</p>
+    <p className="pool-note">{named.length} bomb{named.length===1?"":"s"} with names{st.server?` · ${waiting} not yet with the teacher`:""}{list.length>named.length?` · ${list.length-named.length} without (not in a class)`:""}</p>
+    <button className="menu-btn" disabled={!named.length} onClick={()=>{const n=RECORDS.download();setNote(`Saved a file with ${n} bomb${n===1?"":"s"}. Find it in Downloads.`);}}>⬇ DOWNLOAD RECORDS · 下載紀錄</button>
+    {note&&<p className="pool-note">{note}</p>}
+    {list.length===0?<p className="pool-note">Nothing yet.</p>:<table><thead><tr><th>When</th><th>Defuser</th><th>Expert</th><th>Mission</th><th>Result</th><th>Mistakes</th></tr></thead>
+      <tbody>{list.map((r,i)=>(<tr key={i}><td>{when(r.at)}</td><td>{r.defuser?WHO.label(r.defuser):"–"}</td><td>{r.expert?WHO.label(r.expert):"–"}</td><td>{r.mission?`${r.mission.num}: ${r.mission.name}`:"Free play"}</td><td>{r.win==null?"Quit":r.win?"Defused":"Boom"}</td><td>{r.strikes||0}</td></tr>))}</tbody></table>}
+  </div>);
+};
+const ResultsScreen = ({result,config,team,best,isNewBest,onReplay,onSwap,onNext,onMenu,linked,expertAway}) => {
   const stars=starsFor(result), need=fastTime(result.timer);
   useEffect(()=>{SFX.stars(stars);},[]);
   const Row=({ok,children})=>(<div className={`check-row ${ok?"ok":""}`}><span>{ok?"✅":"⬜"}</span><span>{children}</span></div>);
@@ -1370,14 +1538,42 @@ const ResultsScreen = ({result,config,team,best,isNewBest,onReplay,onSwap,onNext
       <Row ok={result.win&&result.strikes<=1}>0 or 1 mistakes <em>(you: {result.strikes})</em></Row>
       <Row ok={result.win&&result.timeLeft>=need}>Time left {fmtTime(need)} or more <em>(you: {fmtTime(result.timeLeft)})</em></Row>
     </div>
-    {result.away&&<AwayRow away={result.away}/>}
+    {result.away&&<AwayRow away={result.away} who={linked||expertAway?"Defuser":null}/>}
+    {expertAway&&<AwayRow away={expertAway} who="Expert"/>}
     <div className="result-card">{result.modules.map((m,i)=>(<div key={i} className="mod-row"><span>{m.solved?"✅":"💣"}</span><span className="mod-name">{m.name}</span><span className="mod-x">{m.strikes>0?"❌".repeat(m.strikes):""}</span></div>))}{result.funStrikes>0&&<div className="mod-row"><span>🎲</span><span className="mod-name">Bomb Quiz</span><span className="mod-x">{"❌".repeat(result.funStrikes)}</span></div>}</div>
     <div className="result-buttons">
       {result.win&&onNext&&<button className="play-again-btn win" onClick={onNext}>NEXT MISSION ▶</button>}
       <button className={`play-again-btn ${result.win&&onNext?"plain":result.win?"win":"lose"}`} onClick={onReplay}>{result.win?"PLAY AGAIN":"TRY AGAIN"}</button>
-      <button className="play-again-btn plain" onClick={onSwap}>🔄 SWAP ROLES: OPEN MANUAL</button>
+      <button className="play-again-btn plain" onClick={onSwap}>{linked?"🔄 SWAP ROLES · 交換角色":"🔄 SWAP ROLES: OPEN MANUAL"}</button>
       <button className="play-again-btn ghost" onClick={onMenu}>MENU</button>
     </div></div>);
+};
+
+/* ===== WHO IS PLAYING =====
+   Class and seat of this device's player and of their partner, so the teacher's records know both students (the
+   Defuser and the Expert). Asked once a day, before the first bomb; a linked partner's own device says who they are.
+   Names are nicknames: a student is their class and seat. */
+const WhoScreen = ({onDone,onBack}) => {
+  const old=WHO.get()||{}, sameDay=WHO.asked();
+  const [me,setMe]=useState({classNo:"",seat:"",name:"",...(old.me||{})});
+  const [pa,setPa]=useState({classNo:"",seat:"",name:"",...((sameDay&&old.partner)||{})});
+  const okMe=WHO.clean(me), paTyped=!!(pa.seat||pa.name), okPa=WHO.clean({...pa,classNo:pa.classNo||me.classNo});
+  const same=!!(okMe&&okPa&&paTyped&&okMe.classNo===okPa.classNo&&okMe.seat===okPa.seat);
+  const ready=!!okMe&&(!paTyped||!!okPa)&&!same;
+  const digits=(v,n)=>v.replace(/\D/g,"").slice(0,n);
+  const row=(p,set,ph)=>(<div className="who-row">
+    <label>Class · 班級<input inputMode="numeric" autoComplete="off" value={p.classNo} placeholder={ph||""} onChange={e=>set({...p,classNo:digits(e.target.value,4)})}/></label>
+    <label>Seat · 座號<input inputMode="numeric" autoComplete="off" value={p.seat} onChange={e=>set({...p,seat:digits(e.target.value,3)})}/></label>
+    <label className="who-name">Name · 名字<input autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={40} value={p.name} onChange={e=>set({...p,name:e.target.value})}/></label></div>);
+  const save=(e)=>{e&&e.preventDefault();if(!ready)return;WHO.set({me:okMe,partner:paTyped?okPa:null});onDone();};
+  return (<div className="who-overlay"><form className="settings-panel who-panel" onSubmit={save}><h2>👤 WHO IS PLAYING? · 誰在玩？</h2>
+    <h3>YOU · 你</h3>{row(me,setMe)}
+    <h3>YOUR PARTNER · 你的隊友</h3>{row(pa,setPa,me.classNo)}
+    <p className="pool-note">Your partner on their own linked device? Leave this empty: their device tells us. · 隊友用自己的裝置連線嗎？這裡不用填。</p>
+    {same&&<p className="link-warn">You and your partner have the same seat. · 你和隊友的座號一樣。</p>}
+    <button type="submit" className="menu-btn primary" disabled={!ready}>OK · 確定</button>
+    <p className="who-skip"><a href="#" onClick={e=>{e.preventDefault();WHO.set({guest:true});onDone();}}>Not in a class? Play without names · 不是班上的學生？直接玩</a>{onBack&&<> · <a href="#" onClick={e=>{e.preventDefault();onBack();}}>Back · 返回</a></>}</p>
+  </form></div>);
 };
 
 /* ===== MISSION SELECT ===== */
@@ -1398,14 +1594,36 @@ const MissionSelect = ({progress,onPick,fun,setFun}) => {
 };
 
 function App(){
-  const [screen,setScreen]=useState("menu");const [showQR,setShowQR]=useState(false);const [config,setConfig]=useState(null);const [showManual,setShowManual]=useState(false);const [gameResult,setGameResult]=useState(null);const [gameKey,setGameKey]=useState(0);
+  const [screen,setScreen]=useState(()=>JOIN_CODE?"link":"menu");const [showQR,setShowQR]=useState(false);const [config,setConfig]=useState(null);const [showManual,setShowManual]=useState(false);const [gameResult,setGameResult]=useState(null);const [gameKey,setGameKey]=useState(0);
   const [teamIdx,setTeamIdx]=useState(()=>{const t=STORE.get("team",null);if(t!=null&&TEAMS[t])return t;const r=Math.floor(Math.random()*TEAMS.length);STORE.set("team",r);return r;});
   const team=TEAMS[teamIdx];const nextTeam=()=>{const t=(teamIdx+1)%TEAMS.length;setTeamIdx(t);STORE.set("team",t);};
   const [progress,setProgress]=useState(()=>STORE.get("progress",{})); /* {missionId:{stars,timeLeft}} */
   const [fun,setFun]=useState(false); /* Fun mode: never saved, so every class starts with it off */
   const [manualOnly,setManualOnly]=useState(null); /* null = whole manual, or {label, ids} */
+  /* linked play: follow role changes (swap, unlink), and open the manual when the Defuser starts a bomb */
+  const link=useLink(); const [expertAway,setExpertAway]=useState(null); /* the Expert's tab-away log for the last bomb */
+  /* joined from the partner QR: open the manual as soon as the two devices are linked (once) */
+  const qrJoin=useRef(!!JOIN_CODE);
+  useEffect(()=>{ if(qrJoin.current&&link.status==="linked"&&link.role==="expert"&&!linkMismatch(link)){ qrJoin.current=false; setScreen(sc=>sc==="link"?"linked-manual":sc); } },[link.status,link.role,link.otherManualCode]);
+  const screenRef=useRef(screen); screenRef.current=screen;
+  /* who is playing: asked once a day before the first bomb or link; an observer's login opens the observer screen */
+  const [,whoTick]=useState(0); const [editWho,setEditWho]=useState(false);
+  const who=WHO.asked()?WHO.get():null;
+  const showWho=editWho||(!WHO.asked()&&["missions","settings","link","linked-manual"].includes(screen));
+  useEffect(()=>RECORDS.on(ev=>{if(ev==="observer")location.href="observe.html";}),[]);
+  useEffect(()=>{PRESENCE.screen=screen==="linked-manual"||screen==="manual-only"?"manual":screen;PRESENCE.team=`${team[0]} ${team[1]}`;PRESENCE.push();},[screen,teamIdx]);
+  const prevRole=useRef(link.role);
+  useEffect(()=>{const was=prevRole.current;prevRole.current=link.role;if(was===link.role)return;
+    if(link.role==="expert"&&was==="bomb"){setConfig(null);setGameResult(null);setScreen("linked-manual");}
+    else if(link.role==="bomb"&&was==="expert")setScreen("missions");
+    else if(!link.role&&screenRef.current==="linked-manual")setScreen("menu");},[link.role]);
+  useEffect(()=>{if(link.role==="expert"&&link.status==="linked"&&screenRef.current==="link")setScreen("linked-manual");},[link.status]);
+  useEffect(()=>LINK.on((ev,m)=>{
+    if(ev==="away"){setExpertAway(m);BombLog.expertAway(m.bombId,m);}
+    if(ev==="state"&&LINK.state.role==="expert"&&(m.status==="countdown"||m.status==="playing")&&!["linked-manual","link"].includes(screenRef.current))setScreen("linked-manual");}),[]);
+  useEffect(()=>{if(screen!=="playing"&&screen!=="result")BOMB_LINK.send({status:"idle"});},[screen]);
   const reset=()=>{setScreen("menu");setConfig(null);setShowManual(false);setGameResult(null);setGameKey(k=>k+1);};
-  const startGame=(spec)=>{setConfig(buildMission(spec));setGameResult(null);setShowManual(false);setGameKey(k=>k+1);setScreen("playing");};
+  const startGame=(spec)=>{setExpertAway(null);setConfig(buildMission(spec));setGameResult(null);setShowManual(false);setGameKey(k=>k+1);setScreen("playing");};
   const endGame=(result)=>{
     let best=null,isNewBest=false;
     if(config.mission){best=progress[config.mission.id]||null;const stars=starsFor(result);
@@ -1428,6 +1646,7 @@ function App(){
       .qr-overlay{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;padding:1.5rem 1rem;background:rgba(5,5,20,0.96);cursor:pointer;}
       .qr-card{background:#fff;padding:1rem;border-radius:14px;box-shadow:0 0 0 3px #ff4444,0 14px 44px rgba(0,0,0,.6);line-height:0;}
       .qr-svg{width:min(70vmin,420px);height:auto;display:block;}
+      .partner-qr{display:flex;flex-direction:column;align-items:center;margin:0.5rem 0 1rem;}.partner-qr .qr-card{padding:0.6rem;}.qr-svg.partner{width:min(60vmin,260px);}
       .qr-scan{margin:0;font-family:'Orbitron',sans-serif;font-weight:700;letter-spacing:.3em;font-size:clamp(1rem,3vw,1.6rem);color:#36e0ff;}
       .qr-url{margin:0;font-size:clamp(.65rem,2.2vw,1rem);color:#aab4e8;word-break:break-all;max-width:95vw;}
       .menu-buttons{display:flex;flex-direction:column;gap:1rem;z-index:1;}
@@ -1577,6 +1796,10 @@ function App(){
       .fun-row{display:flex;align-items:center;gap:0.75rem;margin-top:1.5rem;color:#888;font-size:0.75rem;flex-wrap:wrap;}
       .version-tag{position:absolute;bottom:1rem;left:0;right:0;font-size:0.75rem;color:#888;letter-spacing:2px;}
       .away-log-link{color:#888;}
+      .who-overlay{position:fixed;inset:0;z-index:5000;background:#0a0a12;overflow:auto;}.who-panel h3{font-family:'Orbitron',sans-serif;font-size:0.85rem;color:#ffcc00;letter-spacing:2px;margin:1rem 0 0.4rem;}
+      .who-row{display:flex;gap:0.6rem;flex-wrap:wrap;}.who-row label{display:flex;flex-direction:column;gap:0.25rem;font-size:0.75rem;color:#aaa;flex:1 1 5rem;}.who-row label.who-name{flex:3 1 10rem;}
+      .who-row input{font-family:'Share Tech Mono',monospace;font-size:1.3rem;padding:0.5rem;background:#0b0b14;color:#f1c40f;border:2px solid #555;border-radius:6px;width:100%;min-width:0;}.who-row input:focus{border-color:#f1c40f;outline:none;}
+      .who-panel .menu-btn{margin-top:1rem;width:100%;}.who-panel .menu-btn:disabled{opacity:0.4;cursor:not-allowed;}.who-skip{margin-top:1rem;font-size:0.75rem;color:#888;text-align:center;}.who-skip a{color:#888;}.who-btn{border-color:#6cf;color:#6cf;background:rgba(102,204,255,0.08);}
       .away-row{z-index:1;border-radius:8px;padding:0.6rem 1.25rem;margin:0.4rem 0;width:min(440px,92vw);text-align:left;border:1px solid #333;background:rgba(20,20,35,0.9);color:#9fd8a5;}
       .away-row.left{background:rgba(120,50,0,0.85);border-color:#ff8800;color:#ffd9b0;font-weight:bold;}.away-row em{font-style:normal;font-weight:normal;font-size:0.85em;}
       .away-zh{display:block;font-family:'Noto Sans TC',sans-serif;font-size:0.8em;opacity:0.8;font-weight:normal;}
@@ -1622,12 +1845,39 @@ function App(){
       .manual-filter{display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;justify-content:center;padding:3.5rem 1rem 0.5rem;font-size:0.8rem;color:#aaa;}
       .manual-filter button{min-width:2.2rem;padding:0.4rem 0.6rem;background:#1a1a2e;border:1px solid #444;color:#aaa;cursor:pointer;font-family:'Share Tech Mono',monospace;border-radius:4px;}.manual-filter button.active{background:#f1c40f;border-color:#f1c40f;color:#000;font-weight:bold;}
       .manual-filter em{flex-basis:100%;text-align:center;font-style:normal;color:#f1c40f;}
+      /* linked play */
+      .link-panel{max-width:560px;text-align:center;display:flex;flex-direction:column;gap:1rem;align-items:stretch;}
+      .link-panel .menu-btn{width:100%;}
+      .btn-zh{display:block;font-family:'Noto Sans TC',sans-serif;font-size:0.85em;opacity:0.85;margin-top:0.25rem;letter-spacing:0;}
+      .link-join{display:flex;flex-direction:column;gap:0.75rem;align-items:center;}
+      .link-join label{color:#bbb;}
+      .link-input{font-family:'Orbitron',sans-serif;font-size:2.5rem;letter-spacing:0.5em;text-align:center;width:100%;max-width:320px;padding:0.5rem 0 0.5rem 0.5em;background:#0b0b14;color:#f1c40f;border:2px solid #f1c40f;border-radius:8px;text-transform:uppercase;}
+      .link-code{font-family:'Orbitron',sans-serif;font-size:clamp(3rem,16vw,5.5rem);font-weight:900;letter-spacing:0.25em;padding-left:0.25em;color:#f1c40f;text-shadow:0 0 25px rgba(241,196,15,0.4);}
+      .link-role{font-size:1.1rem;color:#ddd;}
+      .link-status{font-size:1.1rem;color:#aaa;}.link-status.linked{color:#4caf50;font-size:1.4rem;}.link-status.full,.link-status.offline{color:#ff8800;}
+      .link-status span,.link-bar span[lang],.link-panel .pool-note span{font-family:'Noto Sans TC',sans-serif;}
+      .link-warn{color:#ff8800;font-size:0.95rem;}
+      .link-actions{display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;margin-top:0.5rem;}
+      .link-badge{position:fixed;right:max(0.75rem,env(safe-area-inset-right));bottom:max(0.75rem,env(safe-area-inset-bottom));z-index:150;padding:0.4rem 0.8rem;border-radius:20px;border:2px solid #888;background:#0b0b14;color:#ddd;font-family:'Share Tech Mono',monospace;font-size:0.95rem;letter-spacing:2px;cursor:pointer;}
+      .link-badge.linked{border-color:#4caf50;color:#4caf50;}.link-badge:disabled{cursor:default;opacity:0.85;}
+      .link-bar{position:sticky;top:0;z-index:90;background:rgba(11,11,20,0.96);border-bottom:2px solid #444;padding:0.6rem 8rem;min-height:3.6rem;text-align:center;}
+      @media(max-width:700px){.link-bar{padding:4.3rem 0.75rem 0.6rem;}}
+      .link-bar.playing,.link-bar.countdown{border-color:#f1c40f;}.link-bar.won{border-color:#4caf50;}.link-bar.lost{border-color:#ff4444;}
+      .link-bar-msg{color:#bbb;padding:0.3rem 0;}
+      .link-bar-who{color:#aaa;font-size:0.9rem;letter-spacing:1px;}
+      .link-bar-row{display:flex;gap:1.25rem;justify-content:center;align-items:center;flex-wrap:wrap;}
+      .link-timer{font-family:'Orbitron',sans-serif;font-size:2rem;font-weight:700;}
+      .link-strikes{font-size:1.3rem;letter-spacing:4px;}
+      .link-solved{font-family:'Orbitron',sans-serif;color:#4caf50;letter-spacing:2px;}
+      .link-end{font-family:'Orbitron',sans-serif;font-size:1.4rem;margin-top:0.3rem;}.link-end.win{color:#4caf50;}.link-end.lose{color:#ff4444;}
+      .done-tag{font-size:0.75em;margin-left:0.6rem;color:#f1c40f;white-space:nowrap;}.done-tag.all{color:#4caf50;}
       .confetti-bg{position:absolute;inset:0;background:radial-gradient(circle,rgba(76,175,80,0.15) 0%,transparent 70%);animation:bgPulse 2s ease-in-out infinite;}
       .explosion-bg{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,100,0,0.2) 0%,transparent 70%);animation:bgPulse 2s ease-in-out infinite;}
       @keyframes bgPulse{0%,100%{transform:scale(1);opacity:0.5;}50%{transform:scale(1.3);opacity:0.3;}}
       @media(max-width:768px){.game-title{font-size:2rem;}.bomb-icon{font-size:5rem;}.bomb-header{flex-direction:column;text-align:center;}.timer-display{font-size:2rem;}.modules-grid,.modules-grid.few{grid-template-columns:1fr;}.manual-overlay{width:100%;}.menu-btn{padding:0.8rem 2rem;font-size:0.9rem;}.settings-panel{margin:1rem;padding:1.5rem;}}
     `}</style>
-    {screen==="menu"&&(<div className="menu-screen"><div className="bomb-icon">💣</div><h1 className="game-title">ESL BOMB SQUAD</h1><p className="game-subtitle">Communication Under Pressure</p>{TEST_MODE&&<p style={{color:"#f1c40f",marginTop:"-2rem",marginBottom:"2rem",letterSpacing:"3px"}}>TEST MODE</p>}<div className="menu-buttons"><a className="menu-btn tertiary htp-btn" href="tutorial.html">📘 HOW TO PLAY · 怎麼玩</a><button className="menu-btn tertiary" onClick={()=>{SFX.unlock();setScreen("walkthrough");}}>🧭 WALK-THROUGH · 新手教學</button><button className="team-btn" onClick={nextTeam}>TEAM: {team[0]} {team[1]} <span>tap to change</span></button><button className="menu-btn primary" onClick={()=>setScreen("missions")}>🎯 MISSIONS</button><button className="menu-btn secondary" onClick={()=>{setManualOnly(null);setScreen("manual-only");}}>📖 EXPERT MANUAL</button><button className="menu-btn tertiary" onClick={()=>setScreen("settings")}>🛠 FREE PLAY</button><button className="menu-btn tertiary" onClick={()=>setShowQR(true)}>📱 SHOW QR CODE</button></div><p className="version-tag">v{MANUAL.VERSION} · MANUAL CODE {getManualCode()} · <a href="#" className="away-log-link" onClick={(e)=>{e.preventDefault();setScreen("away-log");}}>TAB-AWAY LOG</a></p>{showQR&&<GameQR onClose={()=>setShowQR(false)}/>}</div>)}
+    {screen==="menu"&&(<div className="menu-screen"><div className="bomb-icon">💣</div><h1 className="game-title">ESL BOMB SQUAD</h1><p className="game-subtitle">Communication Under Pressure</p>{TEST_MODE&&<p style={{color:"#f1c40f",marginTop:"-2rem",marginBottom:"2rem",letterSpacing:"3px"}}>TEST MODE</p>}<div className="menu-buttons"><a className="menu-btn tertiary htp-btn" href="tutorial.html">📘 HOW TO PLAY · 怎麼玩</a><button className="menu-btn tertiary" onClick={()=>{SFX.unlock();setScreen("walkthrough");}}>🧭 WALK-THROUGH · 新手教學</button><button className="team-btn" onClick={nextTeam}>TEAM: {team[0]} {team[1]} <span>tap to change</span></button><button className="team-btn who-btn" onClick={()=>setEditWho(true)}>{who?`👤 ${WHO.label(who.me)}${who.partner?` + ${WHO.label(who.partner)}`:""}`:WHO.asked()?"👤 NOT IN A CLASS":"👤 WHO IS PLAYING?"} <span>tap to change · 點一下可更改</span></button><button className="menu-btn primary" onClick={()=>setScreen("missions")}>🎯 MISSIONS</button><button className="menu-btn secondary" onClick={()=>{setManualOnly(null);setScreen("manual-only");}}>📖 EXPERT MANUAL</button><button className="menu-btn tertiary" onClick={()=>setScreen("settings")}>🛠 FREE PLAY</button>{LINK.available&&<button className="menu-btn tertiary" onClick={()=>setScreen(link.role==="expert"&&link.status==="linked"?"linked-manual":"link")}>🔗 LINK TWO DEVICES · 連線</button>}<button className="menu-btn tertiary" onClick={()=>setShowQR(true)}>📱 SHOW QR CODE</button></div><p className="version-tag">v{MANUAL.VERSION} · MANUAL CODE {getManualCode()} · <a href="#" className="away-log-link" onClick={(e)=>{e.preventDefault();setScreen("away-log");}}>TAB-AWAY LOG</a> · <a href="#" className="away-log-link" onClick={(e)=>{e.preventDefault();setScreen("records");}}>MY RECORDS</a></p>{showQR&&<GameQR onClose={()=>setShowQR(false)}/>}</div>)}
+    {showWho&&<WhoScreen onDone={()=>{setEditWho(false);whoTick(n=>n+1);}} onBack={()=>{setEditWho(false);if(!WHO.asked())setScreen("menu");}}/>}
     {screen==="missions"&&(<div><button className="back-btn" onClick={()=>setScreen("menu")}><span className="back-arrow">←</span><span><span className="back-en">Back</span><span className="back-zh">返回</span></span></button><MissionSelect progress={progress} fun={fun} setFun={setFun} onPick={m=>startGame({mission:m,fun})}/></div>)}
     {screen==="settings"&&(<div><button className="back-btn" onClick={()=>setScreen("menu")}><span className="back-arrow">←</span><span><span className="back-en">Back</span><span className="back-zh">返回</span></span></button><SettingsPanel onStartGame={startGame} fun={fun} setFun={setFun}/></div>)}
     {screen==="playing"&&config&&(<div className="game-layout"><button className="back-btn" onClick={reset}><span className="back-arrow">←</span><span><span className="back-en">Quit</span><span className="back-zh">離開</span></span></button>{TEST_MODE&&<button className={`manual-toggle ${showManual?"active":""}`} onClick={()=>setShowManual(!showManual)}>{showManual?"✕ Close Manual":"📖 Manual (TEST)"}</button>}<BombComponent key={gameKey} config={config} team={team} onGameEnd={endGame}/>{TEST_MODE&&<div className={`manual-overlay ${showManual?"visible":""}`}><ExpertManual only={[...new Set(config.modules.map(m=>m.baseId))]}/></div>}</div>)}
@@ -1637,15 +1887,20 @@ function App(){
       <p className="manual-stamp">v{MANUAL.VERSION} · MANUAL CODE {getManualCode()}</p>
       <ExpertManual key={manualOnly?manualOnly.label:"all"} only={manualOnly?manualOnly.ids:null} expand={!!manualOnly}/></div>
       <PrintManual only={manualOnly?manualOnly.ids:null} label={manualOnly?manualOnly.label:null}/></div>)}
+    {screen==="records"&&(<div><button className="back-btn" onClick={()=>setScreen("menu")}><span className="back-arrow">←</span><span><span className="back-en">Back</span><span className="back-zh">返回</span></span></button><RecordsScreen/></div>)}
     {screen==="away-log"&&(<div><button className="back-btn" onClick={()=>setScreen("menu")}><span className="back-arrow">←</span><span><span className="back-en">Back</span><span className="back-zh">返回</span></span></button><AwayLogScreen/></div>)}
+    {screen==="link"&&(<div><button className="back-btn" onClick={()=>setScreen("menu")}><span className="back-arrow">←</span><span><span className="back-en">Back</span><span className="back-zh">返回</span></span></button><LinkScreen onMissions={()=>setScreen("missions")} onFreePlay={()=>setScreen("settings")} onManual={()=>setScreen("linked-manual")}/></div>)}
+    {screen==="linked-manual"&&(<div><button className="back-btn" onClick={()=>setScreen("menu")}><span className="back-arrow">←</span><span><span className="back-en">Back</span><span className="back-zh">返回</span></span></button><LinkedManual/></div>)}
+    {link.code&&screen!=="link"&&<LinkBadge onOpen={screen==="playing"?null:()=>setScreen("link")}/>}
     {screen==="walkthrough"&&window.Walkthrough&&<window.Walkthrough team={team} onMenu={reset} onMissions={()=>setScreen("missions")}/>}
-    {screen==="result"&&gameResult&&config&&<ResultsScreen result={gameResult.result} best={gameResult.best} isNewBest={gameResult.isNewBest} config={config} team={team} onReplay={()=>{SFX.unlock();startGame(config.spec);}} onSwap={()=>openManualFor(config)} onNext={nextMission?()=>startGame({mission:nextMission,fun:config.fun}):null} onMenu={reset}/>}
+    {screen==="result"&&gameResult&&config&&<ResultsScreen result={gameResult.result} best={gameResult.best} isNewBest={gameResult.isNewBest} config={config} team={team} onReplay={()=>{SFX.unlock();startGame(config.spec);}} onSwap={link.status==="linked"?()=>LINK.swap():()=>openManualFor(config)} linked={link.status==="linked"} expertAway={expertAway} onNext={nextMission?()=>startGame({mission:nextMission,fun:config.fun}):null} onMenu={reset}/>}
   </div>);
 }
 
 /* The walk-through tutorial (walkthrough.jsx) uses the real modules and the real manual through this. */
 window.GAME = { ColorWiresModule, MonsterLabModule, ExpertManual, getManualCode, MISSIONS, BOMB_COLORS, batterySrc, BATTERY_CANVAS, stickerSrc, SFX, starsFor };
 getManualCode(); // work the code out once, before the first render (it renders the paper manual off-screen)
+LINK.manualCode=getManualCode(); LINK.hello(); /* so a linked device can check both run the same version */
 ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
 </script>
 <!-- The walk-through tutorial: runs after the game script above, which hands it the real modules (window.GAME). -->
