@@ -32,7 +32,7 @@ export function startDropPull({ configFile, store, log = () => {}, fetchImpl = f
   const dir = dirname(configFile);
   const keyFile = join(dir, 'drop-private.pem');
   const stateFile = join(dir, 'drop-state.json');
-  const st = { setUp: false, lastCheck: 0, lastGot: 0, got: 0, files: 0, unreadable: 0, error: '' };
+  const st = { setUp: false, lastCheck: 0, lastGot: 0, got: 0, files: 0, unreadable: 0, zones: {}, error: '' };
   let busy = false;
 
   async function pull() {
@@ -63,6 +63,8 @@ export function startDropPull({ configFile, store, log = () => {}, fetchImpl = f
           st.files++;
           try {
             const r = openDrop(JSON.parse(f.body), pem);
+            const tz = String(r?.tz || 'unknown').slice(0, 40);
+            st.zones[tz] = (st.zones[tz] || 0) + 1;
             if (store.add(r) === 'kept') {
               st.got++;
               st.lastGot = Date.now();
@@ -93,5 +95,5 @@ export function startDropPull({ configFile, store, log = () => {}, fetchImpl = f
   const timer = setInterval(pull, everyMs);
   timer.unref?.();
   setTimeout(pull, 2000).unref?.();
-  return { pull, status: () => ({ ...st }), stop: () => clearInterval(timer) };
+  return { pull, status: () => ({ ...st, zones: { ...st.zones } }), stop: () => clearInterval(timer) };
 }

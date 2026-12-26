@@ -159,7 +159,8 @@
   function dropShow(d) {
     var t = function (ms) { return ms ? new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "never"; };
     $("dstate").innerHTML = !d || d.error === "No Drive drop here." ? "Not on this server." : !d.setUp ? "Not set up yet (tools/drive-drop/setup.mjs)." :
-      "Last checked " + t(d.lastCheck) + ". Since start: " + d.got + " records collected" + (d.unreadable ? ", " + d.unreadable + " files that are not ours" : "") + "." + (d.error ? ' <span class="err">' + esc(d.error) + "</span>" : "");
+      "Last checked " + t(d.lastCheck) + ". Since start: " + d.got + " records collected" + (d.unreadable ? ", " + d.unreadable + " files that are not ours" : "") + "." +
+      (d.zones && Object.keys(d.zones).length ? " Time zones: " + Object.keys(d.zones).sort(function (a, b) { return d.zones[b] - d.zones[a]; }).map(function (z) { return esc(z) + " (" + d.zones[z] + ")"; }).join(", ") + "." : "") + (d.error ? ' <span class="err">' + esc(d.error) + "</span>" : "");
   }
   function dropPoll() { fetch("api/drop").then(function (r) { return r.json(); }).then(dropShow).catch(function () {}); }
   $("dnow").addEventListener("click", function () { $("dstate").textContent = "Checking…"; fetch("api/drop", { method: "POST" }).then(function (r) { return r.json(); }).then(dropShow); });

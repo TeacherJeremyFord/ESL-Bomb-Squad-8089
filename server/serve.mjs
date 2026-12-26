@@ -67,6 +67,7 @@ export function cleanRecord(r) {
       strikes: int(m?.strikes, 99), solved: !!m?.solved, secs: m?.secs == null ? null : int(m.secs, 36000),
     })),
     away: away(r.away), expertAway: away(r.expertAway), manual: str(r.manual, 12), version: str(r.version, 24),
+    tz: str(r.tz, 40),
   };
   if (!out.defuser && !out.expert) return null;
   return out;

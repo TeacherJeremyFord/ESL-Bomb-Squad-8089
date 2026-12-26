@@ -15,7 +15,7 @@ const tmp = mkdtempSync(join(tmpdir(), 'bomb-drop-'));
 await import('../web/drop.js');
 
 const record = (id, over = {}) => ({ id, v: 1, rev: 5, at: Date.now(), mission: { id: 'm1', num: 1, name: 'Just Wires' }, team: 'TIGERS',
-  defuser: { classNo: '101', seat: '5', name: 'Tester A' }, expert: { classNo: '101', seat: '6', name: 'Tester B' }, win: true, strikes: 1, maxStrikes: 3, modules: [], ...over });
+  tz: 'Asia/Taipei', defuser: { classNo: '101', seat: '5', name: 'Tester A' }, expert: { classNo: '101', seat: '6', name: 'Tester B' }, win: true, strikes: 1, maxStrikes: 3, modules: [], ...over });
 
 /** The Apps Script, as far as the machine and devices can tell: POST saves, GET with the secret lists. */
 function fakeScript(secret) {
@@ -79,8 +79,10 @@ test('a device-locked record is unreadable without the key, and the machine coll
   assert.equal(st.error, '');
   assert.equal(st.got, 5);
   assert.equal(st.unreadable, 1);
+  assert.deepEqual(st.zones, { 'Asia/Taipei': 5 }, 'each record\'s time zone, counted');
   const day = JSON.parse(readFileSync(join(tmp, 'rec', readdirSync(join(tmp, 'rec')).find((f) => f.endsWith('.json'))), 'utf8'));
   assert.deepEqual(Object.keys(day.bombs).sort(), ids);
+  assert.equal(day.bombs[ids[1]].tz, 'Asia/Taipei', 'the time zone is kept with the record');
   // Again: nothing new. A newer version of one record: kept over the old.
   st = await pull.pull();
   assert.equal(st.got, 5);

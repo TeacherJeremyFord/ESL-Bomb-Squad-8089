@@ -55,6 +55,8 @@
   function outbox() { return get("bomb-outbox", []); }
   function add(rec) {
     if (!rec || !rec.id) return;
+    /* the device's time zone (e.g. Asia/Taipei): shows where a copy of the game is played */
+    if (!rec.tz) try { rec.tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { rec.tz = ""; }
     var l = list().filter(function (r) { return r.id !== rec.id; }); l.push(rec); set("bomb-log", l.slice(-KEEP));
     /* nothing to send for a guest: no student is in it */
     if (rec.defuser || rec.expert) {
