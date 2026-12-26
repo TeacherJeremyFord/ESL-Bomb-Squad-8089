@@ -5,7 +5,7 @@
   "description": "ESL Bomb Squad: the game pages (web/) and the server that links devices and passes records to the teacher.",
   "scripts": {
     "start": "node server/serve.mjs",
-    "test": "node --test server/serve.test.mjs"
+    "test": "node --test server/serve.test.mjs server/drop.test.mjs"
   },
   "dependencies": {
     "ws": "^8.23.0"

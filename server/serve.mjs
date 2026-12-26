@@ -20,6 +20,7 @@
 // BOMB_OBSERVER=<settings file>: this machine also logs in to other Bomb Squad servers (Render) as the teacher's
 //   observer and keeps their records, steered at /observe and /api/observer (no login of its own: local only).
 //   { "servers": ["https://….onrender.com"], "key": "…", "auto": "off" | "school" | "always" }
+import { startDropPull } from './drop.mjs';
 import { createReadStream, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -527,13 +528,21 @@ export function startObserver(configFile, { store, observers, log = () => {} }) 
 // ---------------------------------------------------------------------------------------------- the pages
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jsx': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.md': 'text/plain; charset=utf-8' };
 
-export function makeServer({ root, observers = makeObservers(), store = null, observerFile = '', log = () => {} } = {}) {
+export function makeServer({ root, observers = makeObservers(), store = null, observerFile = '', dropFile = '', dropFetch, log = () => {} } = {}) {
   const observer = observerFile && store ? startObserver(observerFile, { store, observers, log }) : null;
+  // The Drive drop (server/drop.mjs): only where records are kept, and only once it is set up.
+  const drop = dropFile && store ? startDropPull({ configFile: dropFile, store, log, ...(dropFetch ? { fetchImpl: dropFetch } : {}) }) : null;
   const server = createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
     if (path === '/healthz') return res.writeHead(200, { 'content-type': 'text/plain' }).end('ok');
     // The game's own copy of web/server.js: this server, at the address the page came from.
     if (path === '/server.js') return res.writeHead(200, { 'content-type': TYPES['.js'], 'cache-control': 'no-cache' }).end('window.BOMB_SERVER = location.origin.replace(/^http/, "ws");\n');
+    // The Drive drop's state, and "check now" (POST), for the observer page.
+    if (path === '/api/drop') {
+      const json = (code, o) => res.writeHead(code, { 'content-type': 'application/json' }).end(JSON.stringify(o));
+      if (!drop) return json(404, { error: 'No Drive drop here.' });
+      return json(200, req.method === 'POST' ? await drop.pull() : drop.status());
+    }
     // The teacher's machine only (it keeps records): a device's MY RECORDS file, added to the day files.
     if (path === '/api/records/import') {
       const json = (code, o) => res.writeHead(code, { 'content-type': 'application/json' }).end(JSON.stringify(o));
@@ -569,7 +578,7 @@ export function makeServer({ root, observers = makeObservers(), store = null, ob
     createReadStream(file).pipe(res);
   });
   const hub = attachHub(server, { observers, store, log });
-  return { server, hub, observer };
+  return { server, hub, observer, drop };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -583,6 +592,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const root = resolve(fileURLToPath(new URL('..', import.meta.url)), arg('dir', 'web'));
   const log = (m) => console.log(`[bomb] ${m}`);
   const store = process.env.BOMB_RECORDS ? recordStore(process.env.BOMB_RECORDS) : null;
-  const { server } = makeServer({ root, store, observerFile: process.env.BOMB_OBSERVER ?? '', log });
+  const { server } = makeServer({ root, store, observerFile: process.env.BOMB_OBSERVER ?? '', dropFile: process.env.BOMB_DROP ?? '', log });
   server.listen(port, host, () => log(`ESL Bomb Squad on http://${host}:${port}${store ? ` (records kept in ${store.dir})` : ' (records pass through, nothing kept)'}`));
 }

@@ -14,6 +14,7 @@
 <script src="pixel.js"></script>
 <script src="away.js"></script>
 <script src="server.js"></script>
+<script src="drop.js"></script>
 <script src="records.js"></script>
 <script src="link.js"></script>
 <script src="qr.js"></script>
@@ -1512,10 +1513,10 @@ const AwayLogScreen = () => {
 const RecordsScreen = () => {
   const [list]=useState(()=>RECORDS.list().slice().reverse());const [note,setNote]=useState("");
   const when=(t)=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;};
-  const named=list.filter(r=>r.defuser||r.expert), waiting=RECORDS.waiting(), st=RECORDS.state;
+  const named=list.filter(r=>r.defuser||r.expert), waiting=RECORDS.waiting(), st=RECORDS.state, drop=RECORDS.dropWaiting();
   return (<div className="settings-panel away-log" style={{maxWidth:"860px"}}><h2>🗂 MY RECORDS · 紀錄</h2>
-    <p className="pool-note">Every bomb played on this device, with who played it. The last 300 are kept here{st.server?"; they also go to the teacher by themselves":""}. Download them as a file for the teacher's computer: they stay on this device too.</p>
-    <p className="pool-note">{named.length} bomb{named.length===1?"":"s"} with names{st.server?` · ${waiting} not yet with the teacher`:""}{list.length>named.length?` · ${list.length-named.length} without (not in a class)`:""}</p>
+    <p className="pool-note">Every bomb played on this device, with who played it. The last 300 are kept here{st.server||drop>=0?"; they also go to the teacher by themselves":""}. Download them as a file for the teacher's computer: they stay on this device too.</p>
+    <p className="pool-note">{named.length} bomb{named.length===1?"":"s"} with names{st.server?` · ${waiting} not yet with the teacher`:""}{drop>=0?(drop?` · ${drop} not yet sent to the teacher's Drive (they go when online)`:" · all sent to the teacher's Drive"):""}{list.length>named.length?` · ${list.length-named.length} without (not in a class)`:""}</p>
     <button className="menu-btn" disabled={!named.length} onClick={()=>{const n=RECORDS.download();setNote(`Saved a file with ${n} bomb${n===1?"":"s"}. Find it in Downloads.`);}}>⬇ DOWNLOAD RECORDS · 下載紀錄</button>
     {note&&<p className="pool-note">{note}</p>}
     {list.length===0?<p className="pool-note">Nothing yet.</p>:<table><thead><tr><th>When</th><th>Defuser</th><th>Expert</th><th>Mission</th><th>Result</th><th>Mistakes</th></tr></thead>

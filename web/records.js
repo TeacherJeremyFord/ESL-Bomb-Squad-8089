@@ -14,6 +14,7 @@
      .waiting()        how many are not yet on the teacher's machine
      .status(s)        what this device is doing now, for the teacher's observer screen
      .on(fn)           fn(event, data): "change" (connected, records sent), "observer" (this login is an observer)
+     .dropWaiting()    how many are not yet in the teacher's Google Drive (drop.js; -1 = no Drive drop here)
      .download()       saves every record kept here as one file (bomb-squad-records-….json) for the teacher's machine
                        (its observer page: "Add records from a file"); the records stay on the device. Returns how many.
      .state            {server, connected, keeper}
@@ -56,9 +57,40 @@
     if (!rec || !rec.id) return;
     var l = list().filter(function (r) { return r.id !== rec.id; }); l.push(rec); set("bomb-log", l.slice(-KEEP));
     /* nothing to send for a guest: no student is in it */
-    if (rec.defuser || rec.expert) { var o = outbox().filter(function (id) { return id !== rec.id; }); o.push(rec.id); set("bomb-outbox", o.slice(-KEEP)); flush(); }
+    if (rec.defuser || rec.expert) {
+      var o = outbox().filter(function (id) { return id !== rec.id; }); o.push(rec.id); set("bomb-outbox", o.slice(-KEEP)); flush();
+      if (dropOn()) { var q = dropOut().filter(function (id) { return id !== rec.id; }); q.push(rec.id); set("bomb-drop-outbox", q.slice(-KEEP)); dropFlush(); }
+    }
     emit("change");
   }
+
+  /* ---- the Drive drop (drop.js): each record locked here, then sent to the teacher's Apps Script, which saves it
+     in the teacher's Drive. A record stays in the queue until the script says it is saved; the device keeps its
+     own copy either way. Works whenever the device is online: the teacher's machine collects later. ---- */
+  function dropOn() { return !!(window.BombDrop && window.BombDrop.ready()); }
+  function dropOut() { return get("bomb-drop-outbox", []); }
+  var dropBusy = false;
+  function dropFlush() {
+    if (dropBusy || !dropOn() || navigator.onLine === false) return;
+    var byId = {}; list().forEach(function (r) { byId[r.id] = r; });
+    var ids = dropOut().filter(function (id) { return byId[id]; });
+    if (!ids.length) return;
+    dropBusy = true;
+    var one = function (id) {
+      var r = byId[id];
+      return window.BombDrop.seal(r, window.BOMB_DROP.key).then(function (p) {
+        p.n = (r.id + "-" + (r.rev || 0)).toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 60);
+        return fetch(window.BOMB_DROP.url, { method: "POST", body: JSON.stringify(p) });
+      }).then(function (res) { return res.json(); }).then(function (j) {
+        if (!j || !j.ok) throw new Error((j && j.error) || "not saved");
+        set("bomb-drop-outbox", dropOut().filter(function (x) { return x !== id; })); emit("change");
+      });
+    };
+    var chain = Promise.resolve();
+    ids.slice(0, 10).forEach(function (id) { chain = chain.then(function () { return one(id); }); });
+    chain.then(function () { dropBusy = false; if (dropOut().length) setTimeout(dropFlush, 1000); }, function () { dropBusy = false; });
+  }
+  setTimeout(dropFlush, 3000); setInterval(dropFlush, 60000); window.addEventListener("online", dropFlush);
 
   /* ---- the line to the server ---- */
   var param = new URLSearchParams(location.search).get("relay");
@@ -124,6 +156,7 @@
     add: add,
     list: list,
     waiting: function () { return outbox().length; },
+    dropWaiting: function () { return dropOn() ? dropOut().length : -1; },
     download: function () {
       var recs = list().filter(function (r) { return r.defuser || r.expert; });
       var me = window.WHO.get(), who = me && me.me ? "-" + me.me.classNo + "-" + me.me.seat : "";

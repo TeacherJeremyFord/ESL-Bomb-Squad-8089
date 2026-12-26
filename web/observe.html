@@ -61,6 +61,12 @@
       <label for="mauto">When</label><select id="mauto"><option value="off">Off</option><option value="school">School hours (Mon–Fri 7–17)</option><option value="always">Always</option></select>
       <button id="msave" type="button">Save</button> <span id="mnote" class="dim"></span>
     </div>
+    <h2>Google Drive drop</h2>
+    <div class="box">
+      <p class="dim">Devices on the GitHub copy send each bomb, locked, to your Google Drive; this machine collects and unlocks them every 5 minutes. Drive only ever holds locked files.</p>
+      <div id="dstate" class="dim"></div>
+      <button id="dnow" type="button">Check now</button>
+    </div>
     <h2>Add records from a file</h2>
     <div class="box">
       <p class="dim">A device that plays the GitHub copy of the game keeps its bombs itself: on that device, the menu's <b>MY RECORDS</b> → <b>Download records</b> saves a file. Pick those files here and every bomb in them goes into the same day files as above. A file added twice changes nothing.</p>
@@ -150,6 +156,14 @@
     fetch("api/observer/config", { method: "POST", body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (s) {
       $("mnote").textContent = s.error || "Saved."; if (!s.error) { $("mkey").value = ""; machine(s); } });
   });
+  function dropShow(d) {
+    var t = function (ms) { return ms ? new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "never"; };
+    $("dstate").innerHTML = !d || d.error === "No Drive drop here." ? "Not on this server." : !d.setUp ? "Not set up yet (tools/drive-drop/setup.mjs)." :
+      "Last checked " + t(d.lastCheck) + ". Since start: " + d.got + " records collected" + (d.unreadable ? ", " + d.unreadable + " files that are not ours" : "") + "." + (d.error ? ' <span class="err">' + esc(d.error) + "</span>" : "");
+  }
+  function dropPoll() { fetch("api/drop").then(function (r) { return r.json(); }).then(dropShow).catch(function () {}); }
+  $("dnow").addEventListener("click", function () { $("dstate").textContent = "Checking…"; fetch("api/drop", { method: "POST" }).then(function (r) { return r.json(); }).then(dropShow); });
+  dropPoll(); setInterval(dropPoll, 30000);
   $("ifile").addEventListener("change", function () {
     var files = [].slice.call($("ifile").files || []), out = [];
     $("inote").textContent = "Adding…";

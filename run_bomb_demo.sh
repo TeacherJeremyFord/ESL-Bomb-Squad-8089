@@ -12,5 +12,7 @@ CONF="$HOME/.config/esl-bomb-squad"
 if [ -f "$CONF/teacher.env" ]; then set -a; . "$CONF/teacher.env"; set +a; fi
 export BOMB_RECORDS="${BOMB_RECORDS:-$HOME/teaching/grades/.bomb-squad}"
 export BOMB_OBSERVER="${BOMB_OBSERVER:-$CONF/observer.json}"
+# The Drive drop (records devices sent to the teacher's Google Drive, locked): tools/drive-drop/setup.mjs
+export BOMB_DROP="${BOMB_DROP:-$CONF/drop.json}"
 echo "Starting ESL Bomb Squad on http://${TS_IP}:${PORT}/ (tailnet-only)"
 exec "$NODE" server/serve.mjs --port "$PORT" --host "$TS_IP"
