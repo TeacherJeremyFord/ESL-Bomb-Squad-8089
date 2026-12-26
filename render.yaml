@@ -1,0 +1,21 @@
+# Render Blueprint: one free web service that serves the game and runs the Bomb Squad server (linked play, the
+# observer screen, records passed on to the teacher's machine). It keeps no student data.
+# Render dashboard → New → Blueprint → pick this repo. Then set BOMB_TEACHER_KEY (and BOMB_COTEACHER_KEY) there,
+# the same keys as on the teacher's machine (~/.config/esl-bomb-squad/teacher.env).
+services:
+  - type: web
+    name: esl-bomb-squad
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: node server/serve.mjs --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: BOMB_GRADES
+        value: none
+      - key: BOMB_TEACHER_KEY
+        sync: false
+      - key: BOMB_COTEACHER_KEY
+        sync: false

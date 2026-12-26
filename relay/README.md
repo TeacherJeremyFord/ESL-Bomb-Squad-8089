@@ -1,5 +1,8 @@
 # Link relay
 
+> Replaced 2026-12-25 by the Bomb Squad server (`server/serve.mjs`, see `server/README.md`), which does the same
+> at `/room/ABCD`. This Cloudflare version is kept for reference only.
+
 Lets two devices play one bomb together ("linked play"): the Defuser's device shows a 4-letter code, the Expert
 types it in, and from then on the Expert's manual follows the bomb (its modules, the timer, strikes, solved
 modules). The Expert still never sees the bomb itself: no serial number, color, batteries or sticker.

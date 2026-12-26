@@ -1,5 +1,5 @@
 /* Linked play: two devices, one bomb. The Defuser's device makes a 4-letter code; the Expert types it in.
-   Messages go through a small Cloudflare relay (relay/ in this repo), which only passes them between the two devices.
+   Messages go through the Bomb Squad server (server/serve.mjs), which only passes them between the two devices.
    The relay keeps nothing, so whenever the other device (re)joins, this one says hello again and the game resends
    the bomb's state (see onChange "peer" in index.html).
 
@@ -18,8 +18,8 @@
 
    The code and role are kept for this tab (sessionStorage), so a reload joins the same room again. */
 (function () {
-  /* The live relay. A page can use another one with ?relay=ws://localhost:8787 (for testing with `wrangler dev`). */
-  var RELAY_URL = "";
+  /* The live server (web/server.js names it). A page can use another one with ?relay=ws://localhost:8787 (for testing). */
+  var RELAY_URL = window.BOMB_SERVER || "";
   var param = new URLSearchParams(location.search).get("relay");
   var relay = (param || RELAY_URL).replace(/\/+$/, "");
 
@@ -38,7 +38,7 @@
   function save() { ss(KEY, state.code ? JSON.stringify({ code: state.code, role: state.role }) : null); }
   function newCode() { var c = ""; for (var i = 0; i < 4; i++) c += ALPHABET[Math.floor(Math.random() * ALPHABET.length)]; return c; }
   function raw(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
-  function hello() { raw({ type: "hello", role: state.role, manualCode: window.LINK.manualCode || null }); }
+  function hello() { raw({ type: "hello", role: state.role, manualCode: window.LINK.manualCode || null, who: window.WHO && window.WHO.asked() && window.WHO.get() ? window.WHO.get().me : null }); }
 
   function stop() {
     clearTimeout(retryTimer); clearInterval(pingTimer); clearTimeout(offlineTimer);
@@ -76,6 +76,7 @@
         state.everLinked = true;
         state.otherManualCode = msg.manualCode || null;
         state.otherRole = msg.role || null;
+        state.otherWho = window.WHO ? window.WHO.clean(msg.who) : null; /* who the other player is, for the bomb's record */
         emit("change", state);
       }
       if (msg.type === "swap") { state.role = state.role === "bomb" ? "expert" : "bomb"; save(); emit("change", state); }
@@ -104,7 +105,7 @@
       state.everLinked = false; state.otherManualCode = null;
       set({ code: code, role: "expert", status: "connecting", other: false }); save(); connect(); return true;
     },
-    leave: function () { stop(); state.everLinked = false; state.otherManualCode = null; set({ code: null, role: null, status: "off", other: false }); save(); },
+    leave: function () { stop(); state.everLinked = false; state.otherManualCode = null; state.otherWho = null; set({ code: null, role: null, status: "off", other: false }); save(); },
     swap: function () { if (!state.other) return; raw({ type: "swap" }); state.role = state.role === "bomb" ? "expert" : "bomb"; save(); emit("change", state); emit("swapped"); },
     send: function (type, data) { var o = { type: type }; for (var k in data || {}) o[k] = data[k]; raw(o); },
     on: function (fn) { handlers.push(fn); return function () { handlers = handlers.filter(function (h) { return h !== fn; }); }; },
